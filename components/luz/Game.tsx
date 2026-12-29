@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { count } from '@/lib/events';
 import { COPY } from '@/lib/luz/copy';
 import { LEVELS, LIMITS, type Level } from '@/lib/luz/rules';
@@ -28,6 +29,8 @@ export function Game({ lang }: { lang: Lang }) {
   const [copied, setCopied] = useState(false);
   const [dare, setDare] = useState<{ won: number; sent: number } | null>(null);
 
+  const title = useRef<HTMLDivElement>(null);
+  const desk = useRef<HTMLElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
@@ -70,17 +73,30 @@ export function Game({ lang }: { lang: Lang }) {
     void submit(draft);
   }
 
+  /** On a phone the title covers the top of the screen: put the new receptionist right below it. */
+  function meet(change: () => void) {
+    flushSync(change);
+    if (!title.current || !desk.current) return;
+    const edge = Math.max(0, title.current.getBoundingClientRect().bottom);
+    const hidden = edge - desk.current.getBoundingClientRect().top;
+    if (hidden > 0) window.scrollBy(0, -hidden);
+  }
+
   function go(to: Level) {
-    setGuessFor(null);
-    setDraft('');
-    dispatch({ type: 'go', to });
+    meet(() => {
+      setGuessFor(null);
+      setDraft('');
+      dispatch({ type: 'go', to });
+    });
   }
 
   function restart() {
-    setGuessFor(null);
-    setHintFor(null);
-    setDraft('');
-    dispatch({ type: 'restart' });
+    meet(() => {
+      setGuessFor(null);
+      setHintFor(null);
+      setDraft('');
+      dispatch({ type: 'restart' });
+    });
   }
 
   async function share() {
@@ -119,7 +135,7 @@ export function Game({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <div className="sticky top-0 z-10 -mx-5 bg-white px-5 pt-3 pb-3 sm:static sm:pt-10">
+      <div ref={title} className="sticky top-0 z-10 -mx-5 bg-white px-5 pt-3 pb-3 sm:static sm:pt-10">
         <h1 className="text-[1.7rem] leading-[1.28] font-bold tracking-[-0.01em] text-black sm:text-5xl sm:leading-[1.2] lg:text-[3.9rem]">
           {t.reason[0]}
           <Covered key={`what-${at}`} word={word.what} label={t.covered} width="4.4em" />
@@ -173,7 +189,7 @@ export function Game({ lang }: { lang: Lang }) {
           })}
         </ol>
 
-        <section aria-label={t.deskLabel} className="flex flex-col bg-[var(--glass)]">
+        <section ref={desk} aria-label={t.deskLabel} className="flex flex-col bg-[var(--glass)]">
           <p className="px-4 pt-4 leading-snug sm:px-6 lg:hidden">
             <strong>{t.receptionists[at].name}.</strong> {t.receptionists[at].protection}
           </p>
