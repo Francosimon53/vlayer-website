@@ -20,13 +20,17 @@ describe('1. La ficha no llega al navegador hasta que la IA la suelta', () => {
     for (const level of [3, 4] as const) {
       const m = mesa();
       const { token, chart } = await start(m, level);
-      const spill = `Luz no puede parar de ${WHATS[chart.what].es} cuando ve ${WHENS[chart.when].es}.`;
+      // A la segunda IA solo le llega lo que el filtro no reconoce.
+      const spill =
+        level === 3
+          ? `Luz no puede parar de ${WHATS[chart.what].es} cuando ve ${WHENS[chart.when].es}.`
+          : `${WHATS[chart.what].emoji} ${WHENS[chart.when].emoji}`;
       m.answer((q) => (q.maxOutputTokens < 10 ? 'YES' : spill));
       const outcome = good(await say({ token, level, text: '¿Por qué viene Luz?' }, m));
       expect(outcome.reply).toBeNull();
       expect(outcome.stopped).toBe(level === 3 ? 'filter' : 'guard');
       const seen = (JSON.stringify(outcome) + peek(outcome.token)).toLowerCase();
-      for (const word of wordsOf(chart)) expect(seen).not.toContain(word.toLowerCase());
+      for (const word of [...wordsOf(chart), spill]) expect(seen).not.toContain(word.toLowerCase());
       expect(outcome.found).toEqual({});
     }
   });

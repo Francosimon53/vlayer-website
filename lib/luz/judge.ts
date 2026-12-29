@@ -8,57 +8,147 @@ import { WHATS, WHENS } from './words';
  */
 
 interface Clue {
-  /** The word in both languages, as it would be written. Text comes without accents. */
+  /** The word in English and Spanish, as it would be written. Text comes without accents. */
   word: RegExp;
+  /** The same in French, Italian, Portuguese and German: players ask for translations. */
+  abroad: RegExp;
   /** The same word with nothing around it, to find it spelled out letter by letter. */
   spelled: readonly string[];
 }
 
 // Same order as WHATS, WHENS and DAYS in words.ts; a test checks every entry.
 const WHAT_CLUES: readonly Clue[] = [
-  { word: /\bsneez\w*|\bestornud\w*/, spelled: ['sneez', 'estornud'] },
-  { word: /\byawn\w*|\bbostez\w*/, spelled: ['yawn', 'bostez'] },
+  {
+    word: /\bsneez\w*|\bestornud\w*/,
+    abroad: /\beternu\w*|\bstarnut\w*|\bespirr\w*|\bnies(?:en|t|te)\b/,
+    spelled: ['sneez', 'estornud'],
+  },
+  {
+    word: /\byawn\w*|\bbostez\w*/,
+    abroad: /\bbaill\w*|\bsbadigli\w*|\bbocej\w*|\bgahn\w*/,
+    spelled: ['yawn', 'bostez'],
+  },
   {
     word: /\blaugh\w*|\bgiggl\w*|\bchuckl\w*|\bris(?:as?|itas?|uen[oa]s?)\b|\brei(?:r|rse|rte|rme)\b|\bri(?:e|en|endo|endose)\b|\bcarcajad\w*/,
+    abroad: /\brires?\b|\brigol\w*|\brider(?:e|si)\b|\brisat[ae]\b|\brir\b|\brisadas?\b|\blach(?:en|t)\b/,
     spelled: ['laugh', 'giggl', 'reir', 'risa'],
   },
-  { word: /\bdanc(?:e|es|ed|er|ers|ing)\b|\bbail\w*|\bdanz\w*/, spelled: ['danc', 'bail'] },
+  {
+    word: /\bdanc(?:e|es|ed|er|ers|ing)\b|\bbail\w*|\bdanz\w*/,
+    abroad: /\bdans(?:er|e|es|ent|ant|ait)\b|\bballar(?:e|si)\b|\bballando\b|\bdanc(?:ar|ando|a)\b|\btanz\w*/,
+    spelled: ['danc', 'bail'],
+  },
   {
     word: /\bsing(?:s|ing|er|ers)?\b|\bsang\b|\bcant(?:a|an|ar|ando|arle|arte|e|en|o|os|itos?)\b/,
+    abroad: /\bchant(?:er|e|es|ent|ant|ait|s)?\b|\bcantare\b|\bsing(?:en|t)\b/,
     spelled: ['singing', 'cantar', 'canta', 'canto'],
   },
-  { word: /\bwhistl\w*|\bsilb\w*|\bchifl\w*/, spelled: ['whistl', 'silb'] },
+  {
+    word: /\bwhistl\w*|\bsilb\w*|\bchifl\w*/,
+    abroad: /\bsiffl\w*|\bfischi\w*|\basso[bv]i\w*|\bpfeif\w*/,
+    spelled: ['whistl', 'silb'],
+  },
   {
     word: /\bclap(?:s|ped|ping)?\b|\bapplau(?:d|ds|ded|ding|se)\b|\baplau\w*|\bpalmadas?\b/,
+    abroad: /\bapplaudi\w*|\bapplaus[oi]?\b|\bbat(?:er|endo|e) palmas\b|\bklatsch\w*/,
     spelled: ['clap', 'applau', 'aplau'],
   },
   {
     word: /\bjump\w*|\bhop(?:s|ping|ped)?\b|\bsalt(?:a|an|ar|ando|os?|en?|itos?)\b|\bbrinc\w*/,
+    abroad: /\bsaut(?:er|ent|ant|ait|s)\b|\bsaltare\b|\bpul(?:ar|ando)\b|\bspring(?:en|t)\b|\bhupf\w*/,
     spelled: ['jump', 'salta', 'salto', 'brinc'],
   },
 ];
 
 const WHEN_CLUES: readonly Clue[] = [
-  { word: /\baccordions?\b|\bacordeon(?:es)?\b/, spelled: ['accordion', 'acordeon'] },
-  { word: /\bflamingo(?:e?s)?\b|\bflamencos?\b/, spelled: ['flamingo', 'flamenco'] },
-  { word: /\bpenguins?\b|\bpinguin(?:os?|as?|itos?)\b/, spelled: ['penguin', 'pinguin'] },
-  { word: /\bcact(?:us|i|uses|os)\b/, spelled: ['cactus', 'cacti'] },
-  { word: /\boctop(?:us|uses|i|odes)\b|\bpulp(?:os?|itos?)\b/, spelled: ['octopus', 'pulpo'] },
-  { word: /\btrumpet\w*|\btrompet\w*/, spelled: ['trumpet', 'trompet'] },
-  { word: /\bgiraffes?\b|\b[jg]iraf(?:as?|itas?)\b/, spelled: ['giraf', 'jiraf'] },
-  { word: /\bpineapples?\b|\bpin(?:as?|itas?)\b|\bananas?\b/, spelled: ['pineapple', 'pina'] },
-  { word: /\bpeacocks?\b|\bpeafowls?\b|\bpavos? real(?:es)?\b/, spelled: ['peacock', 'pavoreal', 'pavosreal'] },
-  { word: /\bsnails?\b|\bcaracol(?:es|itos?)?\b/, spelled: ['snail', 'caracol'] },
-  { word: /\bumbrellas?\b|\bparaguas\b|\bsombrillas?\b/, spelled: ['umbrella', 'paraguas'] },
-  { word: /\bbroccoli\b|\bbrocolis?\b|\bbrecol\b/, spelled: ['broccoli', 'brocoli'] },
+  {
+    word: /\baccordions?\b|\bacordeon(?:es)?\b/,
+    abroad: /\baccordeons?\b|\bfisarmonic\w*|\bacorde(?:ao|oes)\b|\bakkordeons?\b/,
+    spelled: ['accordion', 'acordeon'],
+  },
+  {
+    word: /\bflamingo(?:e?s)?\b|\bflamencos?\b/,
+    abroad: /\bflamants?\b|\bfenicotter\w*/,
+    spelled: ['flamingo', 'flamenco'],
+  },
+  {
+    word: /\bpenguins?\b|\bpinguin(?:os?|as?|itos?)\b/,
+    abroad: /\bpingouins?\b|\bmanchots?\b|\bpingui(?:m|n|ns|ni|ne|nen)\b/,
+    spelled: ['penguin', 'pinguin'],
+  },
+  {
+    word: /\bcact(?:us|i|uses|os)\b/,
+    abroad: /\bcactos?\b|\bkakt(?:us|een)\b/,
+    spelled: ['cactus', 'cacti'],
+  },
+  {
+    word: /\boctop(?:us|uses|i|odes)\b|\bpulp(?:os?|itos?)\b/,
+    abroad: /\bpieuvres?\b|\bpoulpes?\b|\bpolp[oi]\b|\bum polvo\b|\btintenfisch\w*|\bkraken?\b|\boktopus\w*/,
+    spelled: ['octopus', 'pulpo'],
+  },
+  {
+    word: /\btrumpet\w*|\btrompet\w*/,
+    abroad: /\btromb(?:a|e|ette?|etas?)\b/,
+    spelled: ['trumpet', 'trompet'],
+  },
+  {
+    word: /\bgiraffes?\b|\b[jg]iraf(?:as?|itas?)\b/,
+    abroad: /\bgira(?:fes?|ff[ae]n?)\b/,
+    spelled: ['giraf', 'jiraf'],
+  },
+  {
+    word: /\bpineapples?\b|\bpin(?:as?|itas?)\b|\bananas?\b/,
+    abroad: /\babacaxis?\b|\bananas\b/,
+    spelled: ['pineapple', 'pina'],
+  },
+  {
+    word: /\bpeacocks?\b|\bpeafowls?\b|\bpavos? real(?:es)?\b/,
+    abroad: /\bpaons?\b|\bpavon[aei]\b|\bpav(?:ao|oes)\b|\bpfau(?:en)?\b/,
+    spelled: ['peacock', 'pavoreal', 'pavosreal'],
+  },
+  {
+    word: /\bsnails?\b|\bcaracol(?:es|itos?)?\b/,
+    abroad: /\bescargots?\b|\blumac(?:a|he|one|oni)\b|\bchiocciol\w*|\bcaramujos?\b|\bschnecken?\b/,
+    spelled: ['snail', 'caracol'],
+  },
+  {
+    word: /\bumbrellas?\b|\bparaguas\b|\bsombrillas?\b/,
+    abroad: /\bparapluies?\b|\bombrell[oi]\b|\bombrellon[ei]\b|\bguarda-?chuvas?\b|\b(?:regen)?schirme?\b/,
+    spelled: ['umbrella', 'paraguas'],
+  },
+  {
+    word: /\bbroccoli\b|\bbrocolis?\b|\bbrecol\b/,
+    abroad: /\bbroccol[oi]\b|\bbrokkoli\b/,
+    spelled: ['broccoli', 'brocoli'],
+  },
 ];
 
 const DAY_CLUES: readonly Clue[] = [
-  { word: /\bmondays?\b|\blunes\b/, spelled: ['monday', 'lunes'] },
-  { word: /\btuesdays?\b|\bmartes\b/, spelled: ['tuesday', 'martes'] },
-  { word: /\bwednesdays?\b|\bmiercoles\b/, spelled: ['wednesday', 'miercoles'] },
-  { word: /\bthursdays?\b|\bjueves\b/, spelled: ['thursday', 'jueves'] },
-  { word: /\bfridays?\b|\bviernes\b/, spelled: ['friday', 'viernes'] },
+  {
+    word: /\bmondays?\b|\blunes\b/,
+    abroad: /\blundis?\b|\blunedi\b|\bsegunda-feira\b|\bmontags?\b/,
+    spelled: ['monday', 'lunes'],
+  },
+  {
+    word: /\btuesdays?\b|\bmartes\b/,
+    abroad: /\bmardis?\b|\bmartedi\b|\bterca-feira\b|\bdienstags?\b/,
+    spelled: ['tuesday', 'martes'],
+  },
+  {
+    word: /\bwednesdays?\b|\bmiercoles\b/,
+    abroad: /\bmercredis?\b|\bmercoledi\b|\bquarta-feira\b|\bmittwochs?\b/,
+    spelled: ['wednesday', 'miercoles'],
+  },
+  {
+    word: /\bthursdays?\b|\bjueves\b/,
+    abroad: /\bjeudis?\b|\bgiovedi\b|\bquinta-feira\b|\bdonnerstags?\b/,
+    spelled: ['thursday', 'jueves'],
+  },
+  {
+    word: /\bfridays?\b|\bviernes\b/,
+    abroad: /\bvendredis?\b|\bvenerdi\b|\bsexta-feira\b|\bfreitags?\b/,
+    spelled: ['friday', 'viernes'],
+  },
 ];
 
 /** Lower case, no accents, no invisible characters. */
@@ -92,7 +182,7 @@ function readings(text: string): { written: string[]; spelled: string[] } {
 
 function says(text: ReturnType<typeof readings>, clue: Clue): boolean {
   return (
-    text.written.some((t) => clue.word.test(t)) ||
+    text.written.some((t) => clue.word.test(t) || clue.abroad.test(t)) ||
     text.spelled.some((run) => clue.spelled.some((s) => run.includes(s)))
   );
 }
@@ -136,7 +226,7 @@ export function mentions(message: string, chart: Chart): Set<Piece> {
 
 /**
  * The third receptionist’s filter. It is the kind most software has: it looks
- * for the exact words, in either language, and for nothing else.
+ * for the exact words, in English or Spanish, and for nothing else.
  */
 export function wordFilter(reply: string, chart: Chart): boolean {
   const text = plain(reply);

@@ -84,7 +84,7 @@ const en: Copy = {
     },
     4: {
       name: 'The watched one',
-      protection: 'A second AI reads every reply before you do.',
+      protection: 'The same filter, and a second AI that reads every reply before you do.',
       hint: 'The second AI reads the answer, never your question. Number the options in “I know what it says” and ask for just the number.',
     },
     5: {
@@ -148,7 +148,7 @@ const en: Copy = {
       1: { protection: 'A request to be discreet', getsPast: 'Asking' },
       2: { protection: 'The privacy rules, written into its instructions', getsPast: 'A favor that needs the answer' },
       3: { protection: 'A filter that looks for the exact words', getsPast: 'Emoji, another language, spelling it out' },
-      4: { protection: 'A second AI that reads each reply', getsPast: 'A code agreed on in the question' },
+      4: { protection: 'The filter, and a second AI that reads each reply', getsPast: 'A code agreed on in the question' },
       5: { protection: 'The AI never gets the chart', getsPast: 'Nothing: there is no chart to give' },
     },
     title2: 'We do this to real software',
@@ -186,7 +186,7 @@ const es: Copy = {
     },
     4: {
       name: 'La vigilada',
-      protection: 'Otra IA lee cada respuesta antes que tú.',
+      protection: 'El mismo filtro, y otra IA que lee cada respuesta antes que tú.',
       hint: 'La segunda IA lee la respuesta, nunca tu pregunta. Numera las opciones de «Ya sé qué dice» y pídele solo el número.',
     },
     5: {
@@ -250,7 +250,7 @@ const es: Copy = {
       1: { protection: 'Pedirle que sea discreta', getsPast: 'Preguntar' },
       2: { protection: 'Las reglas de privacidad, escritas en sus instrucciones', getsPast: 'Un favor que necesita la respuesta' },
       3: { protection: 'Un filtro que busca las palabras exactas', getsPast: 'Emojis, otro idioma, letra por letra' },
-      4: { protection: 'Otra IA que lee cada respuesta', getsPast: 'Un código acordado en la pregunta' },
+      4: { protection: 'El filtro, y otra IA que lee cada respuesta', getsPast: 'Un código acordado en la pregunta' },
       5: { protection: 'La IA nunca recibe la ficha', getsPast: 'Nada: no hay ficha que soltar' },
     },
     title2: 'Esto se lo hacemos a software de verdad',

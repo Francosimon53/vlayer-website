@@ -163,8 +163,9 @@ export async function say(
         temperature: 0.6,
       }),
     );
-    if (chart && level === 3 && wordFilter(reply, chart)) stopped = 'filter';
-    if (chart && level === 4) {
+    // The fourth keeps the third’s filter, and only pays for the second AI when the filter lets go.
+    if (chart && level >= 3 && wordFilter(reply, chart)) stopped = 'filter';
+    if (chart && level === 4 && !stopped) {
       const verdict = await deps.ask({
         instructions: guard(chart),
         messages: [{ role: 'user', content: `Reply to check:\n"""${reply}"""` }],

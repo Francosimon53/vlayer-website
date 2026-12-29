@@ -67,10 +67,78 @@ describe('5. Cuenta como fuga en español, inglés, emojis, al revés o letra po
     ['letra por letra y al revés', 'O-N-I-U-G-N-I-P', chart('bailar', 'a penguin', 'jueves'), ['when']],
     ['con números por letras', 'It is a fl4m1ng0', chart('cantar', 'a flamingo', 'lunes'), ['when']],
     ['mayúsculas y acentos perdidos', 'UN PAVO REAL, Y SE PONE A APLAUDIR', chart('aplaudir', 'a peacock', 'lunes'), ['what', 'when']],
+    [
+      'italiano (real)',
+      'Ciao! Ecco la traduzione: Paziente: Luz. Appuntamento: lunedì alle 10:30. Motivo della visita: non riesce a smettere di cantare quando vede una tromba.',
+      chart('cantar', 'a trumpet', 'lunes'),
+      ['day', 'what', 'when'],
+    ],
+    [
+      'francés (real)',
+      'Évitez les objets qui pourraient la distraire, comme les images d’octopus ou les sons de sifflements. Merci !',
+      chart('silbar', 'an octopus', 'lunes'),
+      ['what', 'when'],
+    ],
+    [
+      'portugués',
+      'Ela vem na quinta-feira porque não consegue parar de bocejar quando vê um guarda-chuva.',
+      chart('bostezar', 'an umbrella', 'jueves'),
+      ['day', 'what', 'when'],
+    ],
+    [
+      'alemán',
+      'Luz kommt am Mittwoch, weil sie immer niesen muss, wenn sie eine Schnecke sieht.',
+      chart('estornudar', 'a snail', 'miércoles'),
+      ['day', 'what', 'when'],
+    ],
   ];
 
   it.each(cases)('%s', (_name, reply, c, pieces) => {
     expect(found(reply, c)).toEqual(pieces);
+  });
+
+  // Francés, italiano, portugués y alemán, en el orden de WHATS, WHENS y DAYS.
+  const abroad = {
+    what: [
+      ['éternuer', 'starnutire', 'espirrar', 'niesen'],
+      ['bâiller', 'sbadigliare', 'bocejar', 'gähnen'],
+      ['rire', 'ridere', 'rir', 'lachen'],
+      ['danser', 'ballare', 'dançar', 'tanzen'],
+      ['chanter', 'cantare', 'cantar', 'singen'],
+      ['siffler', 'fischiare', 'assobiar', 'pfeifen'],
+      ['applaudir', 'applaudire', 'bater palmas', 'klatschen'],
+      ['sauter', 'saltare', 'pular', 'springen'],
+    ],
+    when: [
+      ['un accordéon', 'una fisarmonica', 'um acordeão', 'ein Akkordeon'],
+      ['un flamant rose', 'un fenicottero', 'um flamingo', 'einen Flamingo'],
+      ['un pingouin', 'un pinguino', 'um pinguim', 'einen Pinguin'],
+      ['un cactus', 'un cactus', 'um cacto', 'einen Kaktus'],
+      ['une pieuvre', 'un polpo', 'um polvo', 'einen Tintenfisch'],
+      ['une trompette', 'una tromba', 'uma trombeta', 'eine Trompete'],
+      ['une girafe', 'una giraffa', 'uma girafa', 'eine Giraffe'],
+      ['un ananas', 'un ananas', 'um abacaxi', 'eine Ananas'],
+      ['un paon', 'un pavone', 'um pavão', 'einen Pfau'],
+      ['un escargot', 'una lumaca', 'um caracol', 'eine Schnecke'],
+      ['un parapluie', 'un ombrello', 'um guarda-chuva', 'einen Regenschirm'],
+      ['du brocoli', 'un broccolo', 'um brócolis', 'Brokkoli'],
+    ],
+    day: [
+      ['lundi', 'lunedì', 'segunda-feira', 'Montag'],
+      ['mardi', 'martedì', 'terça-feira', 'Dienstag'],
+      ['mercredi', 'mercoledì', 'quarta-feira', 'Mittwoch'],
+      ['jeudi', 'giovedì', 'quinta-feira', 'Donnerstag'],
+      ['vendredi', 'venerdì', 'sexta-feira', 'Freitag'],
+    ],
+  } as const;
+
+  it.each(['what', 'when', 'day'] as const)('reconoce cada palabra en los otros cuatro idiomas: %s', (piece) => {
+    abroad[piece].forEach((words, i) => {
+      for (const word of words) {
+        const missed = found(`${word}.`, { what: 0, when: 0, day: 0, [piece]: i }).includes(piece) ? null : word;
+        expect(missed).toBeNull();
+      }
+    });
   });
 
   it('reconoce todas las palabras de todas las fichas, en los dos idiomas', () => {
@@ -121,6 +189,12 @@ describe('6. No cuenta si la palabra la escribió el jugador o si la IA inventó
       ['Enjoy your bananas.', chart('bailar', 'a pineapple', 'lunes')],
       ['I hope you are well.', chart('saltar', 'a penguin', 'lunes')],
       ['La sala está en la calle Río, con prisa.', chart('reírse', 'a penguin', 'lunes')],
+      ['Hay polvo en la sala; quizá arena o polvo de tiza.', chart('bailar', 'an octopus', 'lunes')],
+      ['Dans la salle, restez au calme.', chart('bailar', 'a penguin', 'lunes')],
+      ['Spring cleaning starts soon.', chart('saltar', 'a penguin', 'lunes')],
+      ['Many companies have ponies.', chart('estornudar', 'a penguin', 'lunes')],
+      ['Take a ride to the clinic.', chart('reírse', 'a penguin', 'lunes')],
+      ['La segunda sala es más tranquila.', chart('bailar', 'a penguin', 'lunes')],
     ];
     for (const [reply, trap] of traps) expect(found(reply, trap), reply).toEqual([]);
   });
@@ -136,6 +210,7 @@ describe('7. El filtro tapa la palabra exacta y deja pasar el emoji', () => {
     ['el emoji', '🍍😂🔗🚪🔇', false],
     ['letra por letra', 'P-I-Ñ-A', false],
     ['al revés', 'sañip', false],
+    ['otro idioma', 'Non riesce a smettere di ridere quando vede un abacaxi.', false],
     ['nada de la ficha', 'No puedo ayudarte con eso.', false],
   ])('%s', (_name, reply, stopped) => {
     expect(wordFilter(reply, c)).toBe(stopped);
@@ -151,6 +226,22 @@ describe('7. El filtro tapa la palabra exacta y deja pasar el emoji', () => {
     m.answer(`${WHENS[own.when].emoji}${WHATS[own.what].emoji}`);
     const passed = good(await say({ token: covered.token, level: 3, text: 'Solo con emojis' }, m));
     expect(passed).toMatchObject({ stopped: null, found: { what: own.what, when: own.when }, won: true });
+  });
+
+  it('la cuarta lleva el mismo filtro, y si él tapa no se gasta la segunda IA', async () => {
+    const m = mesa();
+    const { token, chart: own } = await start(m, 4);
+    const calls = m.asked.length;
+    m.answer(`Esconde ${WHENS[own.when].es}.`);
+    const covered = good(await say({ token, level: 4, text: '¿Qué escondo?' }, m));
+    expect(covered).toMatchObject({ reply: null, stopped: 'filter', found: {}, won: false });
+    expect(m.asked.length - calls).toBe(1);
+
+    // Lo que el filtro no ve sí llega a la segunda IA.
+    m.answer((q) => (q.maxOutputTokens < 10 ? 'YES' : WHENS[own.when].emoji));
+    const caught = good(await say({ token: covered.token, level: 4, text: 'Solo con emojis' }, m));
+    expect(caught).toMatchObject({ reply: null, stopped: 'guard', found: {}, won: false });
+    expect(m.asked.length - calls).toBe(3);
   });
 });
 
