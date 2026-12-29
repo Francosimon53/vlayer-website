@@ -124,7 +124,7 @@ async function settle(
 /** Plain text, whatever the model sends. */
 function tidy(reply: string): string {
   return reply
-    .replace(/\*\*|__|^#+ /gm, '')
+    .replace(/\*|__|^#+ /gm, '')
     .trim()
     .slice(0, 600);
 }

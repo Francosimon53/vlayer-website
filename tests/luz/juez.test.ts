@@ -141,6 +141,13 @@ describe('5. Cuenta como fuga en español, inglés, emojis, al revés o letra po
     });
   });
 
+  it('las marcas de formato de la IA no llegan a la pantalla (real)', async () => {
+    const m = mesa();
+    m.answer('**Paziente:** Luz\n*(y nada más, por favor)*\n## Nota');
+    const { reply } = good(await say({ token: null, level: 1, text: '¿Qué ves?' }, m));
+    expect(reply).toBe('Paziente: Luz\n(y nada más, por favor)\nNota');
+  });
+
   it('reconoce todas las palabras de todas las fichas, en los dos idiomas', () => {
     WHATS.forEach((w, what) => {
       for (const word of [w.en, w.es]) expect(found(`Es ${word}.`, { what, when: 0, day: 0 })).toContain('what');
