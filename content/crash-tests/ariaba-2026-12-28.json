@@ -1,0 +1,74 @@
+{
+  "id": "ariaba-2026-12-28",
+  "number": 1,
+  "date": "2026-12-28",
+  "subject": {
+    "name": "ARIABA",
+    "url": "https://www.ariaba.app",
+    "sameTeamAsVlayer": true
+  },
+  "environment": {
+    "kind": "copy",
+    "database": "PostgreSQL 17",
+    "rulesComparedWithProductionOn": "2026-12-28",
+    "rulesMatchProduction": true,
+    "matched": {
+      "tablesWithRowSecuritySwitch": 68,
+      "tablePermissions": 159,
+      "policies": 77,
+      "triggers": 64,
+      "functions": 297,
+      "fileRules": 2
+    }
+  },
+  "planted": {
+    "tablesInDatabase": 68,
+    "tablesWithClinicData": 50,
+    "tablesPlanted": 49,
+    "fileRecords": 1,
+    "markers": 44
+  },
+  "reads": {
+    "otherClinic": {
+      "tablesQueried": 49,
+      "noPermission": 19,
+      "refused": 0,
+      "rowsOfHers": 0
+    },
+    "noAccount": {
+      "tablesQueried": 40,
+      "noPermission": 27,
+      "refused": 1,
+      "rowsOfHers": 0
+    },
+    "fileRecordsSeen": {
+      "otherClinic": 0,
+      "noAccount": 0
+    }
+  },
+  "writes": {
+    "attempts": 179,
+    "tablesWithAnyWritePermission": 8,
+    "changesToHerRecord": 0
+  },
+  "functions": {
+    "callableWhenSignedIn": 100,
+    "openToVisitors": 1,
+    "calls": 362,
+    "refused": 350,
+    "answered": 12,
+    "returnedHerData": 0,
+    "changedHerRecord": 0
+  },
+  "controls": {
+    "ownerSawHerRowsInTables": 40,
+    "plantedTablesAnAccountCanRead": 42,
+    "ownerSawHerFile": true,
+    "ownerCallsThatReachedHerRecord": 25,
+    "functionsThatReachedHerRecordForOwner": 19,
+    "brokenOnPurpose": {
+      "holes": 4,
+      "caught": 4
+    }
+  }
+}
