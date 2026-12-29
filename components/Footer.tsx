@@ -3,6 +3,7 @@ const footerLinks = {
     { name: 'Features', href: '#features' },
     { name: 'Pricing', href: '#pricing' },
     { name: 'For Agencies', href: '/agencies' },
+    { name: 'Crash test', href: '/crash-test' },
     { name: 'CLI Docs', href: 'https://docs.vlayer.app' },
     { name: 'Blog', href: '/blog' },
   ],
