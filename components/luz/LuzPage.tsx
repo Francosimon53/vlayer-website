@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CountedLink } from '@/components/CountedLink';
 import { askForATest } from '@/lib/crash-test-request';
 import { COPY } from '@/lib/luz/copy';
 import { LEVELS } from '@/lib/luz/rules';
@@ -64,18 +65,25 @@ export function LuzPage({ lang }: { lang: Lang }) {
             <h2 className="py-2 text-2xl leading-tight font-bold text-black">{t.how.title2}</h2>
             <p className="leading-relaxed">{t.how.body2}</p>
             <p className="mt-2">
-              <Link href="/crash-test" className={`${link} inline-flex min-h-11 items-center font-bold`}>
+              <CountedLink
+                href="/crash-test"
+                counts={{ name: 'luz_to_vlayer', to: 'result' }}
+                className={`${link} inline-flex min-h-11 items-center font-bold`}
+              >
                 {t.how.link}
-              </Link>
+              </CountedLink>
             </p>
             <p>
               {/* The page that explains the test is only in English. */}
-              <a
+              <CountedLink
                 href={lang === 'en' ? '/crash-test#ask' : askForATest('es')}
+                counts={
+                  lang === 'en' ? { name: 'luz_to_vlayer', to: 'ask' } : { name: 'ask_test', from: 'luz_es' }
+                }
                 className={`${link} inline-flex min-h-11 items-center font-bold`}
               >
                 {t.how.ask}
-              </a>
+              </CountedLink>
             </p>
           </div>
         </section>

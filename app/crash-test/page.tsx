@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Analytics } from '@vercel/analytics/next';
+import { CountedLink } from '@/components/CountedLink';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { firstResult as r, longDate } from '@/lib/crash-tests';
@@ -255,9 +257,13 @@ export default function CrashTestPage() {
             Tell us what your software does and where it keeps patient data. We answer with what
             we would test, what we would need from you, and the price.
           </p>
-          <a href={askForATest('en')} className={button}>
+          <CountedLink
+            href={askForATest('en')}
+            counts={{ name: 'ask_test', from: 'crash_test' }}
+            className={button}
+          >
             Ask for a test
-          </a>
+          </CountedLink>
           <p className="text-gray-600 mt-6 leading-relaxed">
             This opens an email to <span className="select-all font-medium text-gray-900">{ASK_ADDRESS}</span>.
             If nothing opens, write to that address.
@@ -266,6 +272,7 @@ export default function CrashTestPage() {
       </section>
 
       <Footer />
+      <Analytics />
     </main>
   );
 }

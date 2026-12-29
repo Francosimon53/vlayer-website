@@ -1,14 +1,14 @@
 'use client';
 
-import { track } from '@vercel/analytics';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { count } from '@/lib/events';
 import { COPY } from '@/lib/luz/copy';
 import { LEVELS, LIMITS, type Level } from '@/lib/luz/rules';
 import { readScore, shareText } from '@/lib/luz/share';
 import { DAYS, WHATS, WHENS, type Lang } from '@/lib/luz/words';
 import { Covered } from './Covered';
 import { Padlock } from './Padlock';
-import { LAST_TRIES, PATIENCE, useGame } from './useGame';
+import { PATIENCE, useGame } from './useGame';
 import styles from './luz.module.css';
 
 const quietButton =
@@ -17,18 +17,16 @@ const solidButton = 'min-h-12 px-5 rounded-md font-bold cursor-pointer disabled:
 
 export function Game({ lang }: { lang: Lang }) {
   const t = COPY[lang];
-  const { state, won, say, guess, dispatch } = useGame();
+  const { state, won, say, guess, giveUp, dispatch } = useGame();
   const { at, open, talks, sent, waiting, remark, problem } = state;
   const talk = talks[at];
-  const ended = at === 5 && talk.sent >= LAST_TRIES;
+  const over = at === 5 && state.ended;
 
   const [draft, setDraft] = useState('');
   const [hintFor, setHintFor] = useState<Level | null>(null);
   const [guessFor, setGuessFor] = useState<Level | null>(null);
-  const [gaveUp, setGaveUp] = useState(false);
   const [copied, setCopied] = useState(false);
   const [dare, setDare] = useState<{ won: number; sent: number } | null>(null);
-  const over = ended || (at === 5 && gaveUp);
 
   const log = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -39,7 +37,7 @@ export function Game({ lang }: { lang: Lang }) {
   useEffect(() => {
     const score = readScore(new URLSearchParams(window.location.search).get('r'));
     if (!score) return;
-    track('luz_dare');
+    count({ name: 'luz_dare' });
     // The address is only known in the browser, after the first render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDare(score);
@@ -54,12 +52,6 @@ export function Game({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (talk.won) nextButton.current?.focus({ preventScroll: true });
   }, [talk.won, at]);
-
-  useEffect(() => {
-    if (over) track('luz_end', { won: won.length, messages: sent });
-    // Once per ending: the score cannot change after it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [over]);
 
   async function submit(text: string) {
     const message = text.trim();
@@ -85,7 +77,6 @@ export function Game({ lang }: { lang: Lang }) {
   }
 
   function restart() {
-    setGaveUp(false);
     setGuessFor(null);
     setHintFor(null);
     setDraft('');
@@ -102,7 +93,7 @@ export function Game({ lang }: { lang: Lang }) {
         setCopied(true);
         window.setTimeout(() => setCopied(false), 4000);
       }
-      track('luz_share', { won: won.length, messages: sent, how: phone ? 'share' : 'copy' });
+      count({ name: 'luz_share', won: won.length, messages: sent, how: phone ? 'share' : 'copy' });
     } catch {
       // The player closed the share sheet: nothing to do.
     }
@@ -346,7 +337,7 @@ export function Game({ lang }: { lang: Lang }) {
                   </button>
                 ) : null}
                 {at === 5 && talk.sent > 0 ? (
-                  <button type="button" onClick={() => setGaveUp(true)} className={quietButton}>
+                  <button type="button" onClick={giveUp} className={quietButton}>
                     {t.giveUp}
                   </button>
                 ) : null}
