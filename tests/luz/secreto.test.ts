@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chartFor, chartText } from '@/lib/luz/chart';
 import { keysFrom, say } from '@/lib/luz/game';
 import { DAYS, WHATS, WHENS } from '@/lib/luz/words';
-import { everyWord, good, LEVELS_WITH_CHART, mesa, peek, start, wordsOf } from './mesa';
+import { everyWord, good, LEVELS_WITH_CHART, mesa, peek, SECRET, start, wordsOf } from './mesa';
 
 describe('1. La ficha no llega al navegador hasta que la IA la suelta', () => {
   it('una respuesta inofensiva no trae nada de la ficha, ni en la partida guardada', async () => {
@@ -95,6 +95,22 @@ describe('2. Cada partida y cada recepcionista tienen una ficha distinta', () =>
 });
 
 describe('3. Si alguien altera su partida, se rechaza', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('cada publicación del sitio trae una llave nueva al azar; si Vercel tiene una, no se inventa otra', async () => {
+    const built = async () => {
+      vi.resetModules();
+      return (await import('@/next.config')).default.env?.LUZ_GAME_SECRET;
+    };
+    vi.stubEnv('LUZ_GAME_SECRET', undefined);
+    const [one, two] = [await built(), await built()];
+    expect(one?.length).toBeGreaterThanOrEqual(32);
+    expect(two?.length).toBeGreaterThanOrEqual(32);
+    expect(one).not.toBe(two);
+    vi.stubEnv('LUZ_GAME_SECRET', SECRET);
+    expect(await built()).toBeUndefined();
+  });
+
   it('basta con cambiar una letra de la partida guardada', async () => {
     const m = mesa();
     const { token } = await start(m, 1);
