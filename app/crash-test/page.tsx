@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { firstResult as r, longDate } from '@/lib/crash-tests';
@@ -228,7 +229,11 @@ export default function CrashTestPage() {
             ))}
           </ol>
           <p className="text-center text-gray-500 mt-10">
-            Next: a public challenge where anyone can try to reach her.
+            Your turn:{' '}
+            <Link href="/luz" className="text-gray-900 font-medium underline underline-offset-4">
+              talk an AI receptionist into giving up a made-up patient’s chart
+            </Link>
+            .
           </p>
         </div>
       </section>

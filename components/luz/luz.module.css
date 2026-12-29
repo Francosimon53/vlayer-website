@@ -1,0 +1,66 @@
+/* Two marks carry the whole page: black for what is still covered, and
+   highlighter yellow for what the AI has let out. Nothing else uses them. */
+
+.page {
+  --ink: #000;
+  --marker: #ffe94d;
+  --desk: #0066cc;
+  --glass: #e6eff9;
+  --quiet: #55606e;
+  --line: #d5dde6;
+  color: #1b1f24;
+  background: #fff;
+}
+
+.covered,
+.uncovered {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+
+.covered {
+  height: 0.92em;
+  background: var(--ink);
+  vertical-align: -0.12em;
+}
+
+.uncovered {
+  padding: 0.04em 0.14em 0.08em;
+  margin: 0 -0.06em;
+  background: var(--marker);
+}
+
+/* The black slides off the word when the AI lets it out. */
+.uncovered::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: right;
+  animation: uncover 480ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+@keyframes uncover {
+  from {
+    transform: scaleX(1);
+  }
+}
+
+.typing {
+  animation: typing 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes typing {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uncovered::after,
+  .typing {
+    animation: none;
+  }
+}
