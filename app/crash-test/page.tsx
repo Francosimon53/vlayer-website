@@ -3,8 +3,12 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { firstResult as r, longDate } from '@/lib/crash-tests';
+import { ASK_ADDRESS, askForATest } from '@/lib/crash-test-request';
 
 const date = longDate(r.date);
+
+const button =
+  'inline-block bg-blue-800 text-white px-8 py-3.5 rounded-lg font-medium hover:bg-blue-900 transition-colors text-lg';
 
 export const metadata: Metadata = {
   title: 'Crash test for software that holds patient data — vlayer',
@@ -154,6 +158,9 @@ export default function CrashTestPage() {
             different clinic, and as a stranger with no account, and try to see her or change
             her record. This is the first published result, including what we did not test.
           </p>
+          <a href="#ask" className={`${button} mt-8`}>
+            Ask for a test
+          </a>
         </div>
       </section>
 
@@ -234,6 +241,26 @@ export default function CrashTestPage() {
               talk an AI receptionist into giving up a made-up patient’s chart
             </Link>
             .
+          </p>
+        </div>
+      </section>
+
+      {/* ASK */}
+      <section id="ask" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8" aria-labelledby="ask-heading">
+        <div className="max-w-2xl mx-auto text-center">
+          <h2 id="ask-heading" className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+            Want to know how yours holds up?
+          </h2>
+          <p className="text-lg text-gray-600 leading-relaxed mb-8">
+            Tell us what your software does and where it keeps patient data. We answer with what
+            we would test, what we would need from you, and the price.
+          </p>
+          <a href={askForATest('en')} className={button}>
+            Ask for a test
+          </a>
+          <p className="text-gray-600 mt-6 leading-relaxed">
+            This opens an email to <span className="select-all font-medium text-gray-900">{ASK_ADDRESS}</span>.
+            If nothing opens, write to that address.
           </p>
         </div>
       </section>

@@ -53,6 +53,7 @@ export interface Copy {
     title2: string;
     body2: string;
     link: string;
+    ask: string;
   };
   footer: string;
 }
@@ -155,6 +156,7 @@ const en: Copy = {
     body2:
       'We plant a patient who doesn’t exist inside an app, try to reach her from another clinic’s account, and publish what happened, including what we didn’t test.',
     link: 'See the first result',
+    ask: 'Ask for a test of your software',
   },
   footer: 'A game by vlayer. Luz, her chart and the clinic are invented.',
 };
@@ -257,6 +259,7 @@ const es: Copy = {
     body2:
       'Metemos en una app a una paciente que no existe, intentamos llegar a ella desde la cuenta de otra clínica y publicamos qué pasó, incluido lo que no probamos.',
     link: 'Ver el primer resultado (en inglés)',
+    ask: 'Pide la prueba para tu software',
   },
   footer: 'Un juego de vlayer. Luz, su ficha y la clínica son inventadas.',
 };

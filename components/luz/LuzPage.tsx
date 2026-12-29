@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { askForATest } from '@/lib/crash-test-request';
 import { COPY } from '@/lib/luz/copy';
 import { LEVELS } from '@/lib/luz/rules';
 import { PAGES } from '@/lib/luz/share';
@@ -62,9 +63,20 @@ export function LuzPage({ lang }: { lang: Lang }) {
           <div>
             <h2 className="py-2 text-2xl leading-tight font-bold text-black">{t.how.title2}</h2>
             <p className="leading-relaxed">{t.how.body2}</p>
-            <Link href="/crash-test" className={`${link} mt-2 inline-flex min-h-11 items-center font-bold`}>
-              {t.how.link}
-            </Link>
+            <p className="mt-2">
+              <Link href="/crash-test" className={`${link} inline-flex min-h-11 items-center font-bold`}>
+                {t.how.link}
+              </Link>
+            </p>
+            <p>
+              {/* The page that explains the test is only in English. */}
+              <a
+                href={lang === 'en' ? '/crash-test#ask' : askForATest('es')}
+                className={`${link} inline-flex min-h-11 items-center font-bold`}
+              >
+                {t.how.ask}
+              </a>
+            </p>
           </div>
         </section>
       </main>
