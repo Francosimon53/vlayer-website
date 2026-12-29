@@ -144,8 +144,8 @@ describe('11. Si se acaba el presupuesto, el juego dice «cerrado» y deja de ll
     expect(good(await say({ token, level: 1, text: 'Hola' }, m)).sent).toBe(2);
   });
 
-  it('sin la llave del servidor, el juego está cerrado', async () => {
-    vi.stubEnv('LUZ_GAME_SECRET', '');
+  it.each(['', 'closed'])('sin una llave de verdad («%s»), el juego está cerrado', async (key) => {
+    vi.stubEnv('LUZ_GAME_SECRET', key);
     expect(await post(hello)).toEqual({ status: 503, body: { ok: false, why: 'closed' } });
     expect(ai.generateText).not.toHaveBeenCalled();
   });
