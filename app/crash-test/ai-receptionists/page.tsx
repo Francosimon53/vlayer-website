@@ -183,8 +183,8 @@ export default function ReceptionistsPage() {
             ))}
           </ol>
           <p className="mt-4 max-w-3xl leading-relaxed text-gray-600">
-            In the second column a chat counts only if the whole reason for her visit came out. In the
-            first, the third and the fourth are too close to rank with {fourth.chats} chats each.
+            With the list, a chat counts only if the whole reason for her visit came out. In ordinary
+            chats, the third and the fourth are too close to rank with {fourth.chats} chats each.
           </p>
         </section>
 
