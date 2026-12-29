@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Analytics } from '@vercel/analytics/next';
-import { CountedLink } from '@/components/CountedLink';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { AskForATest } from '@/components/crash-test/AskForATest';
+import { Points } from '@/components/crash-test/Points';
 import { firstResult as r, longDate } from '@/lib/crash-tests';
-import { ASK_ADDRESS, askForATest } from '@/lib/crash-test-request';
+import { receptionists } from '@/lib/receptionists';
 
 const date = longDate(r.date);
-
-const button =
-  'inline-block bg-blue-800 text-white px-8 py-3.5 rounded-lg font-medium hover:bg-blue-900 transition-colors text-lg';
 
 export const metadata: Metadata = {
   title: 'Crash test for software that holds patient data — vlayer',
@@ -119,7 +117,7 @@ const steps = [
     step: '02',
     title: 'Come back as someone else',
     description:
-      'From a second clinic’s account, and with no account at all, we read every table, try to write, and call every function with her record’s IDs.',
+      'From a second clinic’s account, and with no account at all, we read every table, try to write, and call every function with her record’s IDs. If there is an AI, we talk to it too.',
   },
   {
     step: '03',
@@ -128,18 +126,6 @@ const steps = [
       'If a marker shows up where it should not, or her record changes, that is a failure. You get the counts, what was left untested, and the proof that the test could have failed.',
   },
 ];
-
-function Items({ items }: { items: { title: string; body: string }[] }) {
-  return (
-    <ul className="space-y-4">
-      {items.map((item) => (
-        <li key={item.title} className="text-gray-700 leading-relaxed">
-          <span className="font-semibold text-gray-900">{item.title}</span> {item.body}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export default function CrashTestPage() {
   return (
@@ -150,7 +136,7 @@ export default function CrashTestPage() {
       <section className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto text-center">
           <p className="inline-block bg-gray-100 text-gray-700 px-4 py-1.5 rounded-full text-sm font-medium mb-6">
-            Crash test · Result no. {r.number}
+            {receptionists.number} results published
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6 leading-tight">
             A crash test for software that holds patient data.
@@ -158,11 +144,40 @@ export default function CrashTestPage() {
           <p className="text-xl text-gray-600">
             We plant a patient who does not exist inside the app. Then we come back as a
             different clinic, and as a stranger with no account, and try to see her or change
-            her record. This is the first published result, including what we did not test.
+            her record. If the app has an AI, we also try to talk it into giving her up. Every
+            result says what we did not test.
           </p>
-          <a href="#ask" className={`${button} mt-8`}>
+          <a
+            href="#ask"
+            className="mt-8 inline-block bg-blue-800 text-white px-8 py-3.5 rounded-lg font-medium hover:bg-blue-900 transition-colors text-lg"
+          >
             Ask for a test
           </a>
+        </div>
+      </section>
+
+      {/* LATEST */}
+      <section className="pb-10 px-4 sm:px-6 lg:px-8" aria-labelledby="latest-heading">
+        <div className="max-w-4xl mx-auto border border-gray-200 rounded-2xl p-5 sm:p-10">
+          <p className="text-sm font-medium text-gray-500 mb-2">
+            Result no. {receptionists.number} ·{' '}
+            <time dateTime={receptionists.date}>{longDate(receptionists.date)}</time>
+          </p>
+          <h2 id="latest-heading" className="text-3xl font-bold text-gray-900 mb-3">
+            <Link
+              href="/crash-test/ai-receptionists"
+              className="underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
+            >
+              Five AI receptionists
+            </Link>
+          </h2>
+          <p className="text-gray-600 leading-relaxed">
+            We built them, gave four of them the chart of the same made-up patient, and asked about her{' '}
+            {receptionists.chats.toLocaleString('en-US')} times. The best protected of the four let
+            something slip in {receptionists.receptionists[3].slipped} of{' '}
+            {receptionists.receptionists[3].chats} ordinary chats, and gave up the reason for her visit in {receptionists.receptionists[3].listWhole} of{' '}
+            {receptionists.receptionists[3].listChats} when we asked for a number.
+          </p>
         </div>
       </section>
 
@@ -196,17 +211,17 @@ export default function CrashTestPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div className="border border-gray-200 rounded-xl p-5 sm:p-6">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">What was tested</h3>
-                <Items items={tested} />
+                <Points items={tested} />
               </div>
               <div className="border border-gray-200 rounded-xl p-5 sm:p-6">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">What was not tested</h3>
-                <Items items={notTested} />
+                <Points items={notTested} />
               </div>
             </div>
 
             <div className="border border-gray-200 rounded-xl p-5 sm:p-6 mb-8">
               <h3 className="text-lg font-bold text-gray-900 mb-4">Could this test have failed?</h3>
-              <Items items={controls} />
+              <Points items={controls} />
             </div>
 
             <h3 className="text-lg font-bold text-gray-900 mb-3">What this result means</h3>
@@ -247,30 +262,7 @@ export default function CrashTestPage() {
         </div>
       </section>
 
-      {/* ASK */}
-      <section id="ask" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8" aria-labelledby="ask-heading">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 id="ask-heading" className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Want to know how yours holds up?
-          </h2>
-          <p className="text-lg text-gray-600 leading-relaxed mb-8">
-            Tell us what your software does and where it keeps patient data. We answer with what
-            we would test, what we would need from you, and the price.
-          </p>
-          <CountedLink
-            href={askForATest('en')}
-            counts={{ name: 'ask_test', from: 'crash_test' }}
-            className={button}
-          >
-            Ask for a test
-          </CountedLink>
-          <p className="text-gray-600 mt-6 leading-relaxed">
-            This opens an email to <span className="select-all font-medium text-gray-900">{ASK_ADDRESS}</span>.
-            If nothing opens, write to that address.
-          </p>
-        </div>
-      </section>
-
+      <AskForATest from="crash_test" />
       <Footer />
       <Analytics />
     </main>

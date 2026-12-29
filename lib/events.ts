@@ -11,9 +11,9 @@ export type Counted =
   | { name: 'luz_end'; won: number; messages: number }
   | { name: 'luz_share'; won: number; messages: number; how: 'share' | 'copy' }
   /** From the game to what vlayer does. */
-  | { name: 'luz_to_vlayer'; to: 'result' | 'ask' }
+  | { name: 'luz_to_vlayer'; to: 'result' | 'receptionists' | 'ask' }
   /** Opened the email that asks for a crash test. Not every opened email gets sent. */
-  | { name: 'ask_test'; from: 'crash_test' | 'luz_es' };
+  | { name: 'ask_test'; from: 'crash_test' | 'receptionists' | 'luz_es' };
 
 export function count({ name, ...data }: Counted): void {
   try {

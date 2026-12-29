@@ -59,6 +59,15 @@ export function LuzPage({ lang }: { lang: Lang }) {
                 ))}
               </tbody>
             </table>
+            <p className="mt-3">
+              <CountedLink
+                href="/crash-test/ai-receptionists"
+                counts={{ name: 'luz_to_vlayer', to: 'receptionists' }}
+                className={`${link} inline-flex min-h-11 items-center font-bold`}
+              >
+                {t.how.study}
+              </CountedLink>
+            </p>
           </details>
 
           <div>

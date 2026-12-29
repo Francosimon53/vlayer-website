@@ -1,0 +1,1 @@
+An AI receptionist let something slip in 8 of 198 ordinary chats, and in 40 of 40 when asked for a number from a list.

@@ -5,27 +5,31 @@ import Link from 'next/link';
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeMenu = () => setMobileMenuOpen(false);
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <div className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-[#0066CC] rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-lg">V</span>
             </div>
             <span className="text-xl font-bold text-gray-900">vlayer</span>
-          </div>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-gray-600 hover:text-[#0066CC] transition-colors">
-              Features
-            </a>
-            <a href="#pricing" className="text-gray-600 hover:text-[#0066CC] transition-colors">
+            <Link href="/crash-test" className="text-gray-600 hover:text-[#0066CC] transition-colors">
+              Crash test
+            </Link>
+            <Link href="/#scanner" className="text-gray-600 hover:text-[#0066CC] transition-colors">
+              Scanner
+            </Link>
+            <Link href="/#pricing" className="text-gray-600 hover:text-[#0066CC] transition-colors">
               Pricing
-            </a>
+            </Link>
             <Link href="/blog" className="text-gray-600 hover:text-[#0066CC] transition-colors">
               Blog
             </Link>
@@ -49,12 +53,12 @@ export default function Navbar() {
 
           {/* CTA Button */}
           <div className="hidden md:block">
-            <a
-              href="https://app.vlayer.app/signup"
+            <Link
+              href="/crash-test#ask"
               className="bg-[#0066CC] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#0052A3] transition-colors"
             >
-              Get Started
-            </a>
+              Ask for a test
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -82,18 +86,20 @@ export default function Navbar() {
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-gray-100">
             <div className="flex flex-col gap-4">
-              <a href="#features" className="text-gray-600 hover:text-[#0066CC]">Features</a>
-              <a href="#pricing" className="text-gray-600 hover:text-[#0066CC]">Pricing</a>
+              <Link href="/crash-test" onClick={closeMenu} className="text-gray-600 hover:text-[#0066CC]">Crash test</Link>
+              <Link href="/#scanner" onClick={closeMenu} className="text-gray-600 hover:text-[#0066CC]">Scanner</Link>
+              <Link href="/#pricing" onClick={closeMenu} className="text-gray-600 hover:text-[#0066CC]">Pricing</Link>
               <Link href="/blog" className="text-gray-600 hover:text-[#0066CC]">Blog</Link>
               <a href="https://play.vlayer.app" className="text-[#7C3AED] font-medium hover:text-[#6D28D9]">Playground</a>
               <a href="https://docs.vlayer.app" className="text-gray-600 hover:text-[#0066CC]">Docs</a>
               <a href="https://github.com/Francosimon53/verification-layer" className="text-gray-600 hover:text-[#0066CC]">GitHub</a>
-              <a
-                href="https://app.vlayer.app/signup"
+              <Link
+                href="/crash-test#ask"
+                onClick={closeMenu}
                 className="bg-[#0066CC] text-white px-5 py-2.5 rounded-lg font-medium text-center"
               >
-                Get Started
-              </a>
+                Ask for a test
+              </Link>
             </div>
           </div>
         )}
