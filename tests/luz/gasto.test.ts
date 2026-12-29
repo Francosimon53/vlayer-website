@@ -118,6 +118,18 @@ describe('11. Si se acaba el presupuesto, el juego dice «cerrado» y deja de ll
     expect(ai.generateText.mock.calls.length).toBe(calls);
   });
 
+  it.each(['insufficient_funds', 'quota_for_entity_exceeded'])('el registro dice por qué cerró: %s', async (type) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const raw = Object.assign(new Error('402'), {
+      statusCode: 402,
+      responseBody: JSON.stringify({ error: { type, message: 'Detalle largo' } }),
+    });
+    ai.generateText.mockRejectedValue(Object.assign(new Error('Detalle largo', { cause: raw }), { statusCode: 402 }));
+    expect((await post(hello)).status).toBe(503);
+    expect(log.mock.calls).toEqual([['[luz] the AI did not answer', { status: 402, type }]]);
+    log.mockRestore();
+  });
+
   it('una falla pasajera no cierra el juego ni gasta el mensaje', async () => {
     const m = mesa();
     m.answer(() => {

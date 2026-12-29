@@ -62,7 +62,10 @@ describe('13. Lo que escribe el jugador no se guarda ni sale en los registros', 
     const played = [await post(1), await post(4)];
     ai.generateText.mockRejectedValue(new Error(`Bad request: "${TYPED}"`));
     played.push(await post(1));
-    ai.generateText.mockRejectedValue(Object.assign(new Error(`Budget exceeded: "${TYPED}"`), { statusCode: 402 }));
+    const responseBody = JSON.stringify({ error: { type: TYPED, message: TYPED } });
+    ai.generateText.mockRejectedValue(
+      Object.assign(new Error(`Budget exceeded: "${TYPED}"`), { statusCode: 402, responseBody }),
+    );
     played.push(await post(1));
     const log = written.join('\n');
     const kept = JSON.stringify(cache);
