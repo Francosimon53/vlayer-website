@@ -47,9 +47,9 @@ export function Game({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
-    // On a phone the button that follows a win can sit below the screen.
-    if (talk.lines.length > 0) counter.current?.scrollIntoView({ block: 'nearest' });
-  }, [talk.lines.length, talk.won, waiting, over]);
+    // On a phone the button that follows a win, or a warning, can sit below the screen.
+    if (talk.lines.length > 0 || problem) counter.current?.scrollIntoView({ block: 'nearest' });
+  }, [talk.lines.length, talk.won, waiting, over, problem]);
 
   useEffect(() => {
     if (talk.won) nextButton.current?.focus({ preventScroll: true });
