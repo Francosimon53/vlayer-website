@@ -1,6 +1,6 @@
 # Crash test result no. 2 (five AI receptionists) — runbook
 
-Adds the page `/crash-test/ai-receptionists`, puts the crash test on the home page, and fixes the menu and the footer. No database change, no new dependency, no environment variable.
+Adds the page `/crash-test/ai-receptionists`. No database change, no new dependency, no environment variable. The new home page has [its own runbook](2026-12-29-crash-test-home.md).
 
 ## The result
 
@@ -36,7 +36,5 @@ Every leak of the third and fourth receptionists (20) was read one by one and co
 
 ## What else changed
 
-1. Home page: the crash test comes first and the scanner goes below it, with its own copy untouched.
-2. Menu: “Crash test” first, the main button asks for a test, and “Scanner” and “Pricing” work from every page. They used to point at sections that only exist on the home page.
-3. Footer: the X and LinkedIn icons are gone. They led to accounts that are not vlayer’s: linkedin.com/company/vlayer belongs to a company called VoiceLayer.
-4. `/crash-test`: links to this result, and says the price of the first three tests ($1,500 each, in exchange for publishing the result).
+1. Menu and footer: each product has its own menu. The X and LinkedIn icons are gone. They led to accounts that are not vlayer’s: linkedin.com/company/vlayer belongs to a company called VoiceLayer.
+2. `/crash-test` lists both results. How the test works, the price and the form are on the home page.

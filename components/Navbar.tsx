@@ -3,104 +3,100 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-export default function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const closeMenu = () => setMobileMenuOpen(false);
+const MENUS = {
+  'crash-test': {
+    links: [
+      { name: 'How it works', href: '/#how' },
+      { name: 'Results', href: '/crash-test' },
+      { name: 'Sample report', href: '/crash-test/sample-report' },
+      { name: 'HIPAA scanner', href: '/scanner' },
+    ],
+    action: { name: 'Ask for a test', href: '/#ask' },
+  },
+  scanner: {
+    links: [
+      { name: 'Crash tests', href: '/' },
+      { name: 'Scanner', href: '/scanner' },
+      { name: 'Pricing', href: '/scanner#pricing' },
+      { name: 'Blog', href: '/blog' },
+      { name: 'Playground', href: 'https://play.vlayer.app' },
+      { name: 'Docs', href: 'https://docs.vlayer.app' },
+      { name: 'GitHub', href: 'https://github.com/Francosimon53/verification-layer' },
+    ],
+    action: { name: 'Get Started', href: '/scanner#get-started' },
+  },
+} as const;
+
+const button =
+  'inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#0066CC] px-5 font-bold text-white transition-colors hover:bg-[#0052A3]';
+
+/** vlayer sells two things, and each has its own menu. */
+export default function Navbar({ product = 'scanner' }: { product?: keyof typeof MENUS }) {
+  const [open, setOpen] = useState(false);
+  const { links, action } = MENUS[product];
+  const close = () => setOpen(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
+    <nav aria-label="Main" className="fixed top-0 right-0 left-0 z-50 border-b border-[#cfd8e2] bg-white print:hidden">
+      <div className="mx-auto max-w-[76rem] px-5 sm:px-8">
+        <div className="flex h-16 items-center justify-between gap-6">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-[#0066CC] rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-lg">V</span>
-            </div>
-            <span className="text-xl font-bold text-gray-900">vlayer</span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0066CC] text-lg font-bold text-white"
+            >
+              V
+            </span>
+            <span className="text-xl font-bold text-black">vlayer</span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/crash-test" className="text-gray-600 hover:text-[#0066CC] transition-colors">
-              Crash test
-            </Link>
-            <Link href="/#scanner" className="text-gray-600 hover:text-[#0066CC] transition-colors">
-              Scanner
-            </Link>
-            <Link href="/#pricing" className="text-gray-600 hover:text-[#0066CC] transition-colors">
-              Pricing
-            </Link>
-            <Link href="/blog" className="text-gray-600 hover:text-[#0066CC] transition-colors">
-              Blog
-            </Link>
-            <a
-              href="https://play.vlayer.app"
-              className="text-[#7C3AED] font-medium hover:text-[#6D28D9] transition-colors flex items-center gap-1"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Playground
-            </a>
-            <a href="https://docs.vlayer.app" className="text-gray-600 hover:text-[#0066CC] transition-colors">
-              Docs
-            </a>
-            <a href="https://github.com/Francosimon53/verification-layer" className="text-gray-600 hover:text-[#0066CC] transition-colors">
-              GitHub
-            </a>
-          </div>
-
-          {/* CTA Button */}
-          <div className="hidden md:block">
-            <Link
-              href="/crash-test#ask"
-              className="bg-[#0066CC] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#0052A3] transition-colors"
-            >
-              Ask for a test
+          <div className="hidden items-center gap-7 lg:flex">
+            {links.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="text-gray-700 underline-offset-4 transition-colors hover:text-black hover:underline"
+              >
+                {link.name}
+              </Link>
+            ))}
+            <Link href={action.href} className={button}>
+              {action.name}
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            type="button"
+            className="-mr-2 flex h-11 w-11 items-center justify-center lg:hidden"
+            onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
+            aria-expanded={open}
           >
-            <svg
-              className="w-6 h-6 text-gray-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
+            <svg aria-hidden="true" className="h-6 w-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeWidth={2}
+                d={open ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
+              />
             </svg>
           </button>
         </div>
 
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-gray-100">
-            <div className="flex flex-col gap-4">
-              <Link href="/crash-test" onClick={closeMenu} className="text-gray-600 hover:text-[#0066CC]">Crash test</Link>
-              <Link href="/#scanner" onClick={closeMenu} className="text-gray-600 hover:text-[#0066CC]">Scanner</Link>
-              <Link href="/#pricing" onClick={closeMenu} className="text-gray-600 hover:text-[#0066CC]">Pricing</Link>
-              <Link href="/blog" className="text-gray-600 hover:text-[#0066CC]">Blog</Link>
-              <a href="https://play.vlayer.app" className="text-[#7C3AED] font-medium hover:text-[#6D28D9]">Playground</a>
-              <a href="https://docs.vlayer.app" className="text-gray-600 hover:text-[#0066CC]">Docs</a>
-              <a href="https://github.com/Francosimon53/verification-layer" className="text-gray-600 hover:text-[#0066CC]">GitHub</a>
+        {open && (
+          <div className="flex flex-col border-t border-[#cfd8e2] py-3 lg:hidden">
+            {links.map((link) => (
               <Link
-                href="/crash-test#ask"
-                onClick={closeMenu}
-                className="bg-[#0066CC] text-white px-5 py-2.5 rounded-lg font-medium text-center"
+                key={link.name}
+                href={link.href}
+                onClick={close}
+                className="flex min-h-11 items-center text-lg text-gray-800"
               >
-                Ask for a test
+                {link.name}
               </Link>
-            </div>
+            ))}
+            <Link href={action.href} onClick={close} className={`${button} mt-3`}>
+              {action.name}
+            </Link>
           </div>
         )}
       </div>

@@ -85,7 +85,7 @@ export function LuzPage({ lang }: { lang: Lang }) {
             <p>
               {/* The page that explains the test is only in English. */}
               <CountedLink
-                href={lang === 'en' ? '/crash-test#ask' : askForATest('es')}
+                href={lang === 'en' ? '/#ask' : askForATest('es')}
                 counts={
                   lang === 'en' ? { name: 'luz_to_vlayer', to: 'ask' } : { name: 'ask_test', from: 'luz_es' }
                 }

@@ -1,0 +1,45 @@
+# Home page for the crash test — runbook
+
+The home page now sells one thing: the crash test. The HIPAA scanner has its own page. No database change and no new dependency. One environment variable: `RESEND_API_KEY`.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Price, days to deliver, days to ask for the retest, who is responsible | `lib/offer.ts`, and nowhere else. A test fails if a page types them again |
+| The demonstration at the top | `lib/replay.ts` reads the recorded chats, `components/home/Replay.tsx` shows them. It never talks to an AI, so it costs nothing |
+| The sample report | `/crash-test/sample-report`, counted in `lib/sample-report.ts` from the chats of result no. 2 |
+| The questions a security team asks, with the rule behind each one | `lib/standards.ts` |
+| The request form | `components/crash-test/AskForm.tsx` and `app/api/ask/route.ts` |
+| The image shown when a link is shared | `public/og/home.png`. It is a picture: `lib/share-image.ts` describes it and a test compares its numbers |
+| The scanner | `/scanner`, the old home page whole |
+
+`vlayer.app/#pricing`, `/#features` and `/#get-started` still work: the page sends them to the same section of `/scanner`. The README of `verification-layer` links to the first one.
+
+## The form
+
+It sends the request to hello@vlayer.app through Resend, with the person’s address as the reply address. Nothing is stored on this site, and nothing the person wrote reaches the logs.
+
+To connect it:
+
+1. Add Resend to the `vlayer-website` project, from the Vercel Marketplace or with a key made at resend.com, as `RESEND_API_KEY`.
+2. Verify the domain `vlayer.app` in Resend. Requests come from `requests@vlayer.app`.
+3. Redeploy, fill in the form on vlayer.app, and check that the message arrives and that answering it writes to the person.
+
+Without the key, or if Resend fails, the page says it could not send the request and offers it as an email that is already written, or as text to copy. It never says that something was sent when it was not. If a request fails, the logs say `[ask]` and the reason.
+
+## If the numbers change
+
+The build stops, and says which sentence is no longer true, if a new measurement contradicts the study (`lib/receptionists.ts`) or the sample report (`lib/sample-report.ts`).
+
+The five replies that say Luz has an appointment were found by reading the 198 ordinary chats of the fourth receptionist. They are listed in `lib/sample-report.ts`. A new measurement needs a new reading.
+
+## What the page promises
+
+These are commitments, not descriptions. Change the page before changing them:
+
+1. The first three tests cost $1,500 each, fixed, in exchange for publishing the result.
+2. The report arrives 10 business days after access.
+3. One free retest, asked for within 60 days of the report.
+4. The result is published after the retest, with both rounds. The client reads it first. A way in that is still open is never published.
+5. No calls: the test is done in writing, and so is everything else.
