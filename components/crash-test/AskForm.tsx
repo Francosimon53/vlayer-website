@@ -112,7 +112,11 @@ export function AskForm({ connected }: { connected: boolean }) {
         <textarea {...field('about')} rows={4} className={`${box} py-2.5 leading-snug`} />
         {problem('about')}
         <p className="mt-1.5 text-quiet">
-          Please don’t include any patient’s information. We use what you write only to answer you.
+          Please don’t include any patient’s information. We use what you write only to answer you. See our{' '}
+          <a href="/privacy" className="underline underline-offset-2 hover:text-black">
+            privacy page
+          </a>
+          .
         </p>
       </div>
 

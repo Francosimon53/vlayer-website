@@ -112,9 +112,12 @@ function scanCodeForViolations(code: string): Violation[] {
   return violations;
 }
 
+/** Names the program: the package has several, so `npx verification-layer` alone doesn’t know which one to run. */
+const CLI = 'npx -p verification-layer vlayer scan ./src';
+
 const QUICK_SCAN_NOTE =
   `> Representative quick-scan: a small built-in pattern subset, not the full catalog. ` +
-  `The complete scanner checks all ${catalog.total} rules — run \`npx verification-layer scan ./src\` for a full HIPAA scan.`;
+  `The complete scanner checks all ${catalog.total} rules — run \`${CLI}\` for a full HIPAA scan.`;
 
 // ── Tool definitions ────────────────────────────────────────────────────────
 
@@ -124,7 +127,7 @@ const TOOLS = [
     description:
       `Run a representative HIPAA quick-scan over a code snippet using a small built-in pattern subset ` +
       `(not the full catalog). For a complete scan of all ${catalog.total} rules, use the CLI: ` +
-      `npx verification-layer scan ./src`,
+      CLI,
     inputSchema: {
       type: 'object' as const,
       properties: {
@@ -136,13 +139,13 @@ const TOOLS = [
   },
   {
     name: 'get_compliance_score',
-    description: 'Get a HIPAA compliance score (0-100) for a code snippet or repository. Higher scores indicate better compliance.',
+    description: 'Get a quick-scan score (0-100) for a code snippet. Higher means fewer issues found. It is not a HIPAA certification.',
     inputSchema: {
       type: 'object' as const,
       properties: {
         code_snippet: { type: 'string', description: 'Code to evaluate' },
-        repo_url: { type: 'string', description: 'GitHub repository URL to scan' },
       },
+      required: ['code_snippet'],
     },
   },
   {
@@ -226,38 +229,20 @@ function handleScanCode(args: Record<string, unknown>) {
 
 function handleGetComplianceScore(args: Record<string, unknown>) {
   const code = args.code_snippet as string | undefined;
-  const repoUrl = args.repo_url as string | undefined;
 
-  if (!code && !repoUrl) {
-    return { content: [{ type: 'text', text: 'Provide either code_snippet or repo_url' }], isError: true };
-  }
-
-  if (repoUrl) {
-    // Demo: return a simulated score for repo scans
+  if (!code) {
     return {
       content: [{
         type: 'text',
-        text: [
-          `**HIPAA Compliance Score for** \`${repoUrl}\``,
-          '',
-          '| Category | Score | Status |',
-          '|----------|-------|--------|',
-          '| PHI Protection | 72/100 | Needs improvement |',
-          '| Encryption | 85/100 | Good |',
-          '| Audit Logging | 60/100 | Needs improvement |',
-          '| Access Control | 78/100 | Good |',
-          '',
-          '**Overall Score: 74/100**',
-          '',
-          '_Note: Full repo scanning requires the verification-layer CLI. This is a demo assessment._',
-        ].join('\n'),
+        text: `Missing required field: code_snippet. This tool only scores the code it is given. To check a whole repository, run \`${CLI}\` in it.`,
       }],
+      isError: true,
     };
   }
 
   // Score based on actual code analysis (representative quick-scan)
-  const violations = scanCodeForViolations(code!);
-  const lineCount = Math.max(code!.split('\n').length, 1);
+  const violations = scanCodeForViolations(code);
+  const lineCount = Math.max(code.split('\n').length, 1);
   const violationDensity = violations.length / lineCount;
 
   const criticalPenalty = violations.filter((v) => v.severity === 'critical').length * 15;
@@ -280,8 +265,8 @@ function handleGetComplianceScore(args: Record<string, unknown>) {
         `- Medium: ${violations.filter((v) => v.severity === 'medium').length}`,
         '',
         violations.length > 0
-          ? 'Run `scan_code` for detailed findings and `suggest_fix` for remediation, or `npx verification-layer scan ./src` for the full scan.'
-          : 'No issues detected by the representative patterns. Run `npx verification-layer scan ./src` for the full scan.',
+          ? `Run \`scan_code\` for detailed findings and \`suggest_fix\` for remediation, or \`${CLI}\` for the full scan.`
+          : `No issues detected by the representative patterns. Run \`${CLI}\` for the full scan.`,
       ].join('\n'),
     }],
   };

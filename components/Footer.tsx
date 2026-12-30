@@ -67,11 +67,16 @@ export default function Footer({ product = 'scanner' }: { product?: Section }) {
         </div>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-gray-700 pt-6">
           <p>&copy; {new Date().getFullYear()} FPI Enterprises, Inc., Ave Maria, Florida</p>
-          {product === 'crash-test' && (
-            <a href="/scanner" className={link}>
-              Looking for the HIPAA scanner?
+          <div className="flex flex-wrap gap-x-7">
+            {product === 'crash-test' && (
+              <a href="/scanner" className={link}>
+                Looking for the HIPAA scanner?
+              </a>
+            )}
+            <a href="/privacy" className={link}>
+              Privacy
             </a>
-          )}
+          </div>
         </div>
       </div>
     </footer>

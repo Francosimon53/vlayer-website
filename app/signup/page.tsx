@@ -113,10 +113,8 @@ export default async function SignupPage({
         </p>
 
         <p className="text-center text-xs text-gray-500 mt-4">
-          By signing up, you agree to our{' '}
-          <a href="/terms" className="underline">Terms of Service</a>
-          {' '}and{' '}
-          <a href="/privacy" className="underline">Privacy Policy</a>
+          What we do with your data:{' '}
+          <Link href="/privacy" className="underline">Privacy</Link>
         </p>
       </div>
     </div>
