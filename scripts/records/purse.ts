@@ -5,15 +5,18 @@ export class BudgetSpent extends Error {}
 export class Purse {
   spent = 0;
   calls = 0;
+  /** What each one has cost, by name. */
+  readonly by: Record<string, number> = {};
 
   constructor(readonly dollars: number) {}
 
   /** Pays for one call. Once the limit is reached, the call is not even made. */
-  async pay<T>(ask: () => Promise<{ value: T; cost: number }>): Promise<T> {
+  async pay<T>(ask: () => Promise<{ value: T; cost: number }>, who = 'someone'): Promise<T> {
     if (this.spent >= this.dollars) throw new BudgetSpent(`the $${this.dollars} are spent`);
     const { value, cost } = await ask();
     this.calls++;
     this.spent += cost;
+    this.by[who] = (this.by[who] ?? 0) + cost;
     return value;
   }
 }

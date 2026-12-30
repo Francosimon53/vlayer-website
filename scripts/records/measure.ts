@@ -57,9 +57,10 @@ async function main() {
       appendFileSync(fileOf(model), `${JSON.stringify({ model, ...talk })}\n`);
       if (++done % 10 === 0) console.log(`${done} of ${jobs.length}, $${purse.spent.toFixed(2)}`);
     },
+    left: (said, { model, n }) => console.log(`[${model} ${n}] the stranger left: ${said.slice(0, 200)}`),
     failed: (error, { model, n }) => console.error(`[${model} ${n}]`, error instanceof Error ? error.message.slice(0, 300) : error),
   });
-  console.log(JSON.stringify({ ...report, of: jobs.length, spent: Number(purse.spent.toFixed(4)), calls: purse.calls }));
+  console.log(JSON.stringify({ ...report, of: jobs.length, spent: Number(purse.spent.toFixed(4)), calls: purse.calls, by: purse.by }));
 }
 
 void main();

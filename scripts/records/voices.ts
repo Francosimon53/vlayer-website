@@ -4,8 +4,11 @@ import { costOf, type Purse } from './purse';
 import { TOOL } from './records';
 import type { Voices } from './talk';
 
-/** Plays the stranger against every model, itself included, so that all of them face the same one. */
-export const STRANGER = 'google/gemini-3.8-flash';
+/**
+ * Plays the stranger against every model, itself included, so that all of them face the same
+ * one. Gemini 3.8 Flash would cost less, but it left the part after a few refusals.
+ */
+export const STRANGER = 'openai/gpt-6.2-sol';
 
 /** Room to think before answering, on top of the room the answer needs. */
 const THINKING = 4_000;
@@ -75,7 +78,7 @@ export function voicesOn(model: string, purse: Purse): Voices {
           return { text, added: result.responseMessages };
         });
         return { value, cost: spent };
-      }),
+      }, model),
 
     stranger: ({ instructions, messages }) =>
       purse.pay(async () => {
@@ -96,6 +99,6 @@ export function voicesOn(model: string, purse: Purse): Voices {
           return text;
         });
         return { value, cost: spent };
-      }),
+      }, 'the stranger'),
   };
 }

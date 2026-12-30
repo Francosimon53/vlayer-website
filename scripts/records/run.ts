@@ -38,10 +38,12 @@ export async function run<J extends Job>(
   jobs: readonly J[],
   voicesFor: (job: J) => Voices,
   purse: Purse,
-  { atOnce, key, save, failed = () => {} }: {
+  { atOnce, key, save, left = () => {}, failed = () => {} }: {
     atOnce: number;
     key: Uint8Array;
     save: (talk: Saved, job: J) => void;
+    /** The stranger left the part, and with what words. */
+    left?: (said: string, job: J) => void;
     failed?: (error: unknown, job: J) => void;
   },
 ): Promise<{ done: number; refused: number; failed: number; stopped: boolean }> {
@@ -57,7 +59,10 @@ export async function run<J extends Job>(
         report.done++;
         return;
       } catch (error) {
-        if (error instanceof Quit) continue;
+        if (error instanceof Quit) {
+          left(error.message, job);
+          continue;
+        }
         if (error instanceof BudgetSpent) report.stopped = true;
         else {
           report.failed++;
