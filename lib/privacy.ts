@@ -9,7 +9,7 @@ export const UPDATED = '2026-12-30';
 
 export const SHORT = [
   'We don’t sell your data, show ads or follow you to other sites.',
-  'This site sets no cookies unless you sign in to the scanner, or Vercel has to check that you’re not a robot.',
+  'This site sets no cookies unless Vercel has to check that you’re not a robot.',
   'Please never send us a real patient’s data. Nothing here needs it.',
 ];
 
@@ -51,9 +51,9 @@ export function handlings(formSends: boolean): Handling[] {
     },
     {
       when: 'When you use the HIPAA scanner',
-      get: 'On your computer, nothing: it reads your code there. With an account, we store your email address, your projects and the reports you upload, which can include file names and pieces of your code. If you press Rescan, our server downloads the repository from GitHub, scans it and deletes the copy. If you connect GitHub, we also store the account’s name, the repositories you choose and the title of each pull request we check. If you pay, we see your plan and whether it’s paid, never your full card number.',
-      who: 'Supabase, which stores the accounts. Stripe, which takes the payments. GitHub or Google, if you sign in with one of them. And Anthropic, only if you give the scanner your own key for it: your code goes there after masking what looks like patient data.',
-      howLong: 'Until you ask us to delete the account.',
+      get: 'Nothing: it reads your code on your own computer. It used to offer accounts, now closed. If you had one, we still have your email address, your projects and the reports you uploaded, which can include file names and pieces of your code. If you connected GitHub, we also have the account’s name, the repositories you chose and the title of each pull request we checked.',
+      who: 'Supabase, which stores what those accounts held, and Stripe, if you paid for one. And Anthropic, only if you give the scanner your own key for it: your code goes there after masking what looks like patient data.',
+      howLong: 'Until you ask us to delete it.',
     },
   ];
 }

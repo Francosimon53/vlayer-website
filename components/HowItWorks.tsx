@@ -2,7 +2,7 @@ const steps = [
   {
     step: '01',
     title: 'Install',
-    description: 'Install vlayer globally with npm or run directly with npx. No configuration required.',
+    description: 'Install it globally with npm or run it directly with npx. No configuration required.',
     code: 'npm install -g verification-layer',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -13,7 +13,7 @@ const steps = [
   {
     step: '02',
     title: 'Scan',
-    description: 'Point vlayer at your project directory. It analyzes your codebase across all five HIPAA categories.',
+    description: 'Point it at your project directory. It analyzes your codebase across all five HIPAA categories.',
     code: 'verification-layer scan ./your-project',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

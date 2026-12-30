@@ -16,7 +16,7 @@ Change `UPDATED` whenever the words change. The page links to the history of `li
 
 ## What a person has to keep, because no test can
 
-- Answer requests about data within 30 days. There is no button: look for the person’s email address in the inbox, in Supabase and in Stripe, and delete it there.
+- Answer requests about data within 30 days. There is no button: look for the person’s email address in the inbox, in Supabase and in Stripe, and delete it there. The Supabase project is paused: `2026-12-30-scanner-accounts-closed.md` says how to open it.
 - If a crash test turns up a real person’s data: stop, tell the client, delete our copy.
 - Stop using a client’s access after the retest.
 - Client conversations go only to the AI provider named on the page.
@@ -27,5 +27,5 @@ The page names Resend only when `RESEND_API_KEY` exists at build time, like the 
 
 ## Not covered yet
 
-- Terms of service. `/login` and `/signup` linked to a page that never existed, so the mention is gone.
-- app.vlayer.app is a separate project, in the `dashboard` folder of `verification-layer`. Its privacy page leads here, so whatever that app does with people’s data has to be said here. No test here sees its code: read `dashboard/app/api` before changing what this page says about the scanner. It keeps its own terms.
+- Terms of service for the crash test.
+- app.vlayer.app is a separate project, in the `dashboard` folder of `verification-layer`. No test here sees its code: read `dashboard/app/api` before changing what this page says about the scanner’s old accounts.

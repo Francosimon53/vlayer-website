@@ -39,12 +39,13 @@ describe('Qué es vlayer hoy', () => {
     expect(links(html).filter((href) => /scanner|docs|play\.|agencies|github/.test(href))).toEqual(['/scanner']);
   });
 
-  it('las páginas del escáner conservan todos sus enlaces', () => {
+  it('las páginas del escáner conservan sus enlaces', () => {
     const footer = links(renderToStaticMarkup(createElement(Footer)));
-    for (const href of ['/scanner', '/scanner#pricing', '/agencies', 'https://docs.vlayer.app', 'https://play.vlayer.app', '/blog']) {
+    const menu = links(renderToStaticMarkup(createElement(Navbar)));
+    for (const href of ['/scanner', 'https://play.vlayer.app', '/blog', 'https://github.com/Francosimon53/verification-layer']) {
       expect(footer).toContain(href);
+      expect(menu).toContain(href);
     }
-    expect(links(renderToStaticMarkup(createElement(Navbar)))).toContain('/scanner#pricing');
   });
 
   it('la ficha que heredan todas las páginas no llama escáner a vlayer', () => {

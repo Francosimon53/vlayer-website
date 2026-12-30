@@ -37,9 +37,9 @@ export default function Hero() {
 
           {/* Subheadline */}
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            VLayer checks your TypeScript/JavaScript against 45 CFR §164.312 in CI — PHI in
-            logs, exposed keys, weak access control — and generates the signed §164.312
-            report a hospital security review expects. Open-source, deterministic,
+            It checks your TypeScript/JavaScript against 45 CFR §164.312 in CI — PHI in
+            logs, exposed keys, weak access control — and generates the §164.312 report a
+            hospital security review expects, with a SHA-256 hash. Open-source, deterministic,
             reproducible: run the same scan, get the same answer.
           </p>
 
@@ -56,10 +56,10 @@ export default function Hero() {
               Try in Browser
             </a>
             <a
-              href="https://app.vlayer.app/signup"
+              href="#get-started"
               className="bg-[#0066CC] text-white px-8 py-3.5 rounded-lg font-medium hover:bg-[#0052A3] transition-colors text-lg"
             >
-              Free & Open Source
+              Get Started
             </a>
             <a
               href="https://github.com/Francosimon53/verification-layer"

@@ -18,19 +18,16 @@ function sources(...folders: string[]): string[] {
   );
 }
 
-const CODE = [...sources('app', 'components', 'lib'), 'proxy.ts'];
+const CODE = sources('app', 'components', 'lib');
 const now = everythingSaid(false);
 const connected = everythingSaid(true);
 
 /** Everyone the code hands data to, and the name the page has to use. */
 const WHO: Record<string, string> = {
-  '@supabase/ssr': 'Supabase',
-  '@supabase/supabase-js': 'Supabase',
   '@vercel/analytics': 'Vercel',
   '@vercel/functions': 'Vercel',
   ai: 'Vercel',
   botid: 'Vercel',
-  stripe: 'Stripe',
 };
 const MOVES_DATA =
   /^(ai|botid|stripe|resend|openai)$|supabase|vercel|sentry|posthog|segment|mixpanel|amplitude|intercom|hotjar|anthropic|twilio|sendgrid|mailgun|postmark|google|firebase|aws/;
@@ -66,15 +63,15 @@ describe('La página de privacidad dice lo que hace el código', () => {
     expect(now).toContain('two minutes');
   });
 
-  it('nombra las cuentas con las que se puede entrar', () => {
-    const providers = /\[([^\]]*)\]\.includes\(provider\)/.exec(read('app/api/auth/oauth/route.ts'))?.[1];
-    expect(providers).toBe("'google', 'github'");
-    expect(now).toContain('GitHub or Google');
+  it('sigue diciendo qué guardamos de las cuentas cerradas del escáner, y dónde', () => {
+    const scanner = handlings(false).find(({ when }) => when.includes('HIPAA scanner'));
+    expect(scanner?.get).toContain('now closed');
+    expect(scanner?.who).toContain('Supabase');
+    expect(scanner?.who).toContain('Stripe');
   });
 
-  it('solo pone cookies la entrada al escáner', () => {
-    const setters = CODE.filter((file) => /cookies\.set\(|cookieStore\.set\(|document\.cookie/.test(read(file)));
-    expect(setters.sort()).toEqual(['lib/supabase/server.ts', 'proxy.ts']);
+  it('nuestro código no pone cookies', () => {
+    expect(CODE.filter((file) => /cookies\.set\(|cookieStore\.set\(|document\.cookie/.test(read(file)))).toEqual([]);
   });
 
   it('cada parte responde lo mismo: qué, quién y cuánto tiempo', () => {
@@ -86,13 +83,11 @@ describe('La página de privacidad dice lo que hace el código', () => {
 });
 
 describe('La página de privacidad se encuentra', () => {
-  it('está en los dos pies, junto al formulario y en las páginas de entrada', () => {
+  it('está en los dos pies y junto al formulario', () => {
     for (const product of ['crash-test', 'scanner'] as const) {
       expect(renderToStaticMarkup(createElement(Footer, { product }))).toContain('href="/privacy"');
     }
-    for (const file of ['components/crash-test/AskForm.tsx', 'app/login/page.tsx', 'app/signup/page.tsx']) {
-      expect(read(file), file).toContain('href="/privacy"');
-    }
+    expect(read('components/crash-test/AskForm.tsx')).toContain('href="/privacy"');
     expect(read('app/sitemap.ts')).toContain("'/privacy'");
   });
 

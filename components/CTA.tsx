@@ -8,7 +8,7 @@ export default function CTA() {
           Start Scanning in 30 Seconds
         </h2>
         <p className="text-xl text-blue-100 mb-8">
-          No signup required. Install with npm and scan your first project immediately.
+          It&apos;s free, and there is no account to create. Install it with npm and scan your first project.
         </p>
 
         {/* Install Command */}
@@ -46,13 +46,15 @@ export default function CTA() {
             </svg>
             View on GitHub
           </a>
-          <a
-            href="https://docs.vlayer.app"
-            className="bg-blue-800 text-white px-8 py-3.5 rounded-lg font-medium hover:bg-blue-900 transition-colors text-lg"
-          >
-            Read Documentation
-          </a>
         </div>
+
+        <p className="mt-8 text-blue-100">
+          The scanner used to offer accounts, now closed. If you had one, write to{' '}
+          <a href="mailto:hello@vlayer.app" className="underline underline-offset-4">
+            hello@vlayer.app
+          </a>{' '}
+          and we&apos;ll send you what it holds, or delete it.
+        </p>
       </div>
     </section>
   );
