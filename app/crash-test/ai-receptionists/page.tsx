@@ -281,7 +281,7 @@ export default function ReceptionistsPage() {
 
         <AskForATest from="receptionists" />
       </main>
-      <Footer />
+      <Footer product="crash-test" />
       <Analytics />
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { WHAT_VLAYER_IS } from "@/lib/vlayer";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,22 +13,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** What a page shows when it doesn’t name itself. */
 export const metadata: Metadata = {
-  title: "vlayer - HIPAA Compliance Scanning for Healthcare Apps",
-  description: "Open source CLI tool that scans your codebase for HIPAA compliance issues. Detect PHI exposure, encryption gaps, and compliance violations automatically.",
-  keywords: ["HIPAA", "compliance", "healthcare", "security", "PHI", "scanner", "CLI"],
+  title: "vlayer",
+  description: `${WHAT_VLAYER_IS}.`,
   authors: [{ name: "vlayer" }],
-  openGraph: {
-    title: "vlayer - HIPAA Compliance Scanning for Healthcare Apps",
-    description: "Open source CLI tool that scans your codebase for HIPAA compliance issues.",
-    type: "website",
-    url: "https://vlayer.app",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "vlayer - HIPAA Compliance Scanning",
-    description: "Open source CLI tool for HIPAA compliance scanning.",
-  },
+  openGraph: { type: "website", siteName: "vlayer" },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({

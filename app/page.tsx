@@ -21,25 +21,24 @@ import { receptionists } from '@/lib/receptionists';
 import { SCENES, TRIES } from '@/lib/replay';
 import { SHARE_IMAGE } from '@/lib/share-image';
 import { BUTTON, H2, LINK, WRAP } from '@/lib/ui';
-import ruleCatalog from './mcp/rule-catalog.json';
+import { WHAT_VLAYER_IS } from '@/lib/vlayer';
 
-const TITLE = 'Crash tests for AI that handles patient data';
 const DESCRIPTION = `We plant a patient who doesn’t exist in your product, come back as a stranger, and give you everything we got out. ${OFFER.price} fixed, report in ${OFFER.businessDays} business days, one free retest.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://vlayer.app'),
-  title: `${TITLE} | vlayer`,
+  title: `${WHAT_VLAYER_IS} | vlayer`,
   description: DESCRIPTION,
   alternates: { canonical: 'https://vlayer.app' },
   openGraph: {
-    title: TITLE,
+    title: WHAT_VLAYER_IS,
     description: DESCRIPTION,
     type: 'website',
     url: 'https://vlayer.app',
     siteName: 'vlayer',
     images: [SHARE_IMAGE],
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [SHARE_IMAGE] },
+  twitter: { card: 'summary_large_image', title: WHAT_VLAYER_IS, description: DESCRIPTION, images: [SHARE_IMAGE] },
 };
 
 const fourth = receptionists.receptionists[3];
@@ -58,24 +57,6 @@ const youGet = [
   {
     title: 'One free retest.',
     body: `Within ${OFFER.retestDays} days of the report, once you’ve made your changes. Before and after go side by side.`,
-  },
-];
-
-/**
- * What he has built that has to do with a crash test, and nothing else about him. The rules are
- * counted in the catalog each build copies from the scanner. The versions, with
- * `npm view verification-layer time`: 50 in 2026, read on December 29.
- */
-const built = [
-  {
-    name: 'vlayer’s HIPAA scanner',
-    href: 'https://www.npmjs.com/package/verification-layer',
-    what: `It reads the code of a health app and points to what puts patient data at risk. Open source, ${ruleCatalog.total} rules, 50 versions published in 2026.`,
-  },
-  {
-    name: firstResult.subject.name,
-    href: 'https://www.ariaba.app',
-    what: 'AI that drafts Medicaid reauthorizations for behavior-therapy clinics, from their case records. It was the first product he put through a crash test.',
   },
 ];
 
@@ -147,7 +128,7 @@ export default function Home() {
         >
           <div>
             <h1 className="text-[2.75rem] leading-[1.02] font-extrabold text-balance text-black [word-spacing:-0.08em] sm:text-6xl xl:text-[4.3rem]">
-              {TITLE}
+              {WHAT_VLAYER_IS}
             </h1>
             <p className="mt-6 max-w-xl text-xl leading-relaxed">
               Sooner or later, someone will ask your AI about a patient who isn’t them. We do it first. We plant a
@@ -237,22 +218,20 @@ export default function Home() {
               <h2 id="who" className={H2}>
                 {OFFER.responsible} answers for every test
               </h2>
-              <p className="mt-4 text-lg leading-relaxed text-pretty">
-                He founded vlayer and builds AI for healthcare. He is the one you write to, from the first email to the
-                retest. Two of the things he has built:
-              </p>
-              <ul className="mt-6">
-                {built.map((thing) => (
-                  <li key={thing.name} className="border-t border-line py-6">
-                    <h3 className="text-xl font-bold">
-                      <a href={thing.href} className={`${LINK} text-black`}>
-                        {thing.name}
-                      </a>
-                    </h3>
-                    <p className="mt-2 text-lg leading-relaxed text-pretty">{thing.what}</p>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-pretty">
+                <p>
+                  He founded vlayer and builds AI for healthcare. He is the one you write to, from the first email to the
+                  retest, and his name is on your report.
+                </p>
+                <p>
+                  He has been on your side of the test, too. He built{' '}
+                  <a href="https://www.ariaba.app" className={`${LINK} text-black`}>
+                    {firstResult.subject.name}
+                  </a>
+                  , an AI that drafts Medicaid reauthorizations for behavior-therapy clinics from their case records. It
+                  was the first product he put through the test.
+                </p>
+              </div>
             </div>
             <div>
               <h2 className={H2}>We tested ourselves first</h2>
@@ -320,7 +299,7 @@ export default function Home() {
         </section>
       </main>
 
-      <Footer />
+      <Footer product="crash-test" />
       <Analytics />
     </div>
   );

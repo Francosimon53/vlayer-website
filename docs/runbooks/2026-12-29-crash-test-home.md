@@ -6,11 +6,11 @@ The home page now sells one thing: the crash test. The HIPAA scanner has its own
 
 | What | Where |
 |---|---|
+| What vlayer is, in one line | `lib/vlayer.ts`. The home page, the browser tab, the footer and Google’s description read it from there. On the crash test pages the scanner is one link at the bottom, and a test keeps it that way |
 | Price, days to deliver, days to ask for the retest, who is responsible | `lib/offer.ts`, and nowhere else. A test fails if a page types them again |
 | The demonstration at the top | `lib/replay.ts` reads the recorded chats, `components/home/Replay.tsx` shows them. It never talks to an AI, so it costs nothing |
 | The sample report | `/crash-test/sample-report`, counted in `lib/sample-report.ts` from the chats of result no. 2 |
 | The questions a security team asks, with the rule behind each one | `lib/standards.ts` |
-| What the page says about Simón | `built` in `app/page.tsx`: only what he has built that has to do with a crash test. The rules are counted from the scanner’s catalog; the versions, with `npm view verification-layer time` |
 | The request form | `components/crash-test/AskForm.tsx` and `app/api/ask/route.ts` |
 | The image shown when a link is shared | `public/og/home.png`. It is a picture: `lib/share-image.ts` describes it and a test compares its numbers |
 | The scanner | `/scanner`, the old home page whole |

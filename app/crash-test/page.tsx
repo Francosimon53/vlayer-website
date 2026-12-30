@@ -231,7 +231,7 @@ export default function CrashTestPage() {
 
         <AskForATest from="crash_test" />
       </main>
-      <Footer />
+      <Footer product="crash-test" />
       <Analytics />
     </div>
   );

@@ -381,7 +381,7 @@ export default function SampleReportPage() {
 
         <AskForATest from="sample_report" />
       </main>
-      <Footer />
+      <Footer product="crash-test" />
       <Analytics />
     </div>
   );

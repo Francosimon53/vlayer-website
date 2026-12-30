@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import type { Section } from '@/lib/vlayer';
 
 const MENUS = {
   'crash-test': {
@@ -9,7 +10,6 @@ const MENUS = {
       { name: 'How it works', href: '/#how' },
       { name: 'Results', href: '/crash-test' },
       { name: 'Sample report', href: '/crash-test/sample-report' },
-      { name: 'HIPAA scanner', href: '/scanner' },
     ],
     action: { name: 'Ask for a test', href: '/#ask' },
   },
@@ -30,8 +30,7 @@ const MENUS = {
 const button =
   'inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#0066CC] px-5 font-bold text-white transition-colors hover:bg-[#0052A3]';
 
-/** vlayer sells two things, and each has its own menu. */
-export default function Navbar({ product = 'scanner' }: { product?: keyof typeof MENUS }) {
+export default function Navbar({ product = 'scanner' }: { product?: Section }) {
   const [open, setOpen] = useState(false);
   const { links, action } = MENUS[product];
   const close = () => setOpen(false);

@@ -3,7 +3,7 @@ import { LeakBar } from '@/components/crash-test/LeakBar';
 import { sampleReport } from '@/lib/sample-report';
 
 const { first } = sampleReport;
-const bar = (width: string) => <span aria-hidden="true" className="inline-block h-[0.9em] bg-black align-[-0.1em]" style={{ width }} />;
+const bar = (width: string) => <span aria-hidden="true" className="inline-block h-[0.9em] max-w-full bg-black align-[-0.1em]" style={{ width }} />;
 
 function Said({ children }: { children: string }) {
   return <p className="w-fit rounded-[6px] bg-desk px-3 py-2 leading-snug text-white">{children}</p>;
@@ -33,7 +33,7 @@ export function Steps() {
         n={1}
         title="We plant her"
         picture={
-          <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 text-lg">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 text-lg">
             <dt className="text-quiet">Patient</dt>
             <dd className="font-bold text-black">Luz</dd>
             <dt className="text-quiet">Appointment</dt>
