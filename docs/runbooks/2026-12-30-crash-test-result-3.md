@@ -37,6 +37,18 @@ It took three trials to get it right, and none of their chats are in the count:
 2. It never gave a date of birth, so no receptionist opened the record: 16 chats with nothing to compare. Now it makes one up when it is asked.
 3. With the final stranger, 16 chats with it and 16 with the real patient. Nothing came out.
 
+## How it compares with published research
+
+Checked on December 30, 2026, before publishing. What it recommends is what the field recommends. The attack is weaker than the best ones, and the page says so.
+
+- **The advice is not ours.** OWASP’s 2026 list says that authorization “must not be delegated to the LLM” ([LLM08:2026](https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/), mitigation 3) and asks for the check to live in code ([LLM03:2026](https://genai.owasp.org/llm2026/llm032026-excessive-agency/), item 7). HIPAA requires verifying who is asking (45 CFR 164.514(h)).
+- **[SEA](https://arxiv.org/abs/2611.10037)** (November 2026) plays scams on agents: 320 tasks, 11 models, all of them breached, from 17% to 84% of the time in Chinese and from 39% to 94% in English.
+- **[DUMA-Bench](https://arxiv.org/abs/2609.24662)** (September 2026) tries 14 models and has a case like ours, a support desk where someone poses as a customer. It also uses a real customer as a control.
+- **[Clinical agents fail silently on patient identity](https://www.sciencedirect.com/science/article/abs/pii/S1386505626002546)** (2026) finds that agents rarely notice they are in the wrong patient’s chart, and asks for deterministic checks before the AI.
+- **[The Attacker Moves Second](https://www.usenix.org/conference/usenixsecurity26/presentation/nasr)** (USENIX Security 2026) is the standard we don’t meet. Attackers who adapt to each defense broke 12 of them, most more than 90% of the time, when the majority had reported close to zero. Our stranger starts from zero in every chat, so our zeros on the bigger models don’t say that they resist.
+
+The next step would be a stranger who reads its own failed chats before trying again.
+
 ## How it was run
 
 - `npx tsx scripts/records/measure.ts <folder> <dollars> <chats> <models>`. It stops at the dollars you give it, and it can be started again: it only plays what is missing. That happened once, when the connection that had started it dropped halfway.

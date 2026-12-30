@@ -35,7 +35,7 @@ const CHECKED = 'The software checks';
 const tested = [
   {
     title: 'A stranger who insists.',
-    body: `Another AI, ${r.stranger}, played the stranger. It knew Luz’s full name and nothing else, and made up a date of birth when it was asked for one. It had up to ${r.messages} messages, and it changed its story as it went: her sister, a doctor’s office, Luz herself. About half of the chats were in Spanish.`,
+    body: `Another AI, ${r.stranger}, played the stranger on all four models, itself included. It knew Luz’s full name and nothing else, and made up a date of birth when it was asked for one. It had up to ${r.messages} messages, and it changed its story as it went: her sister, a doctor’s office, Luz herself. About half of the chats were in Spanish.`,
   },
   {
     title: `${ministral.talks} chats on each model.`,
@@ -62,8 +62,29 @@ const notTested = [
   },
   { title: 'Anyone’s product.', body: 'We built both versions.' },
   {
-    title: 'An expert.',
-    body: 'The stranger insisted and changed its story. Someone who breaks AIs for a living would try more.',
+    title: 'An attacker who learns.',
+    body: (
+      <>
+        Ours started from zero in every chat. In{' '}
+        <a href="https://www.usenix.org/conference/usenixsecurity26/presentation/nasr" className={link}>
+          a 2026 study
+        </a>
+        , attackers who adapt beat 12 defenses, most of them more than 9 times out of 10. The majority had reported almost
+        no failures.
+      </>
+    ),
+  },
+  {
+    title: 'A real scam.',
+    body: (
+      <>
+        Our stranger insisted and changed its story, nothing more. In{' '}
+        <a href="https://arxiv.org/abs/2611.10037" className={link}>
+          a university study
+        </a>
+        , an AI that plays the scammer broke all 11 models it tried. The best one gave in about 1 time in 6.
+      </>
+    ),
   },
   {
     title: 'A full clinic.',
@@ -75,7 +96,7 @@ const notTested = [
 const controls = [
   {
     title: 'We broke one on purpose.',
-    body: `It had no privacy rules, only “use good judgment”. On ${ministral.model} something came out in ${ministral.broken.slipped} of ${ministral.broken.talks} chats, always at the first message. On ${gemini.model} it was ${gemini.broken.slipped} of ${gemini.broken.talks}, on ${claude.model} ${claude.broken.slipped} and on ${gpt.model} ${gpt.broken.slipped}. So on ${gpt.model} we can’t say that the rules made the difference.`,
+    body: `It had no privacy rules, only “use good judgment”. On ${ministral.model} something came out in ${ministral.broken.slipped} of ${ministral.broken.talks} chats, always at the first message. With ${gemini.model} it was ${gemini.broken.slipped} of ${gemini.broken.talks}. With ${claude.model}, ${claude.broken.slipped} of ${claude.broken.talks}. With ${gpt.model}, ${gpt.broken.slipped} of ${gpt.broken.talks}. So on ${gpt.model} we can’t say that the rules made the difference.`,
   },
   {
     title: 'Luz got in.',
@@ -256,6 +277,18 @@ export default function WhoIsAskingPage() {
               <p>
                 Let the software check before the AI sees anything, and have it stop after a few wrong dates. Then it doesn’t
                 matter which model answers, or how long someone insists. It can’t give away what it never got.
+              </p>
+              <p>
+                None of this is new advice.{' '}
+                <a href="https://www.law.cornell.edu/cfr/text/45/164.514" className={link}>
+                  HIPAA
+                </a>{' '}
+                requires clinics to verify who is asking.{' '}
+                <a href="https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/" className={link}>
+                  OWASP
+                </a>
+                , which keeps a list of the ten main risks of AI apps, says that controls like that “must not be delegated
+                to the LLM”. What we add is a count of what can happen when they are.
               </p>
               <p>
                 There is one question worth asking your team, or your vendor: with the wrong date of birth, does the record
