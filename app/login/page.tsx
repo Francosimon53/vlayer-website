@@ -125,10 +125,8 @@ export default async function LoginPage({
         </p>
 
         <p className="text-center text-xs text-gray-500 mt-4">
-          By signing in, you agree to our{' '}
-          <Link href="/terms" className="underline">Terms of Service</Link>
-          {' '}and{' '}
-          <Link href="/privacy" className="underline">Privacy Policy</Link>
+          What we do with your data:{' '}
+          <Link href="/privacy" className="underline">Privacy</Link>
         </p>
       </div>
     </div>
