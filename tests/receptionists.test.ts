@@ -48,9 +48,11 @@ describe('Resultado n.º 2: las cinco recepcionistas', () => {
 
   it('la imagen que sale al compartir el enlace dice los mismos números', () => {
     const alt = readFileSync('app/crash-test/ai-receptionists/opengraph-image.alt.txt', 'utf8');
-    const { slipped, chats: ordinary, listWhole, listChats } = measured.receptionists[3];
-    expect(alt).toContain(`${slipped} of ${ordinary} ordinary chats`);
-    expect(alt).toContain(`${listWhole} of ${listChats} when asked for a number`);
+    const small = measured.receptionists[1];
+    const big = bigger.map((result) => result.receptionists[1]);
+    const sum = (key: 'slipped' | 'chats') => big.reduce((total, desk) => total + desk[key], 0);
+    expect(alt).toContain(`On a small AI model, ${small.slipped} of ${small.chats} ordinary chats`);
+    expect(alt).toContain(`On Gemini, Claude and GPT, ${sum('slipped')} of ${sum('chats')}.`);
   });
 
   it('no se cuenta nada si alguna conversación terminó en error', () => {

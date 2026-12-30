@@ -48,7 +48,7 @@ The figures in the Luz game’s runbook came from a different set of messages fo
 2. `npx tsx scripts/receptionists/measure.ts "<preview>/luz?_vercel_share=…" content/crash-tests/<id>.chats.jsonl`. It takes under three minutes and some 1,700 calls to the model, an estimated $0.09, and it spends the game’s monthly AI budget.
 3. `npx tsx scripts/receptionists/summarize.ts <id> <day> <model>` counts the chats and writes `<id>.json`, which is what the page shows.
 4. Import the new file in `lib/receptionists.ts`. If a sentence on the page is no longer true, `assertHolds` stops the build and says which one.
-5. The image shown when the link is shared is a picture. If the fourth receptionist’s numbers change, make it again; a test compares its description with the data.
+5. The image shown when the link is shared is a picture. It compares the second receptionist on the small model and on the bigger ones: if those numbers change, make it again. A test compares its description with the data.
 
 ## Reading the chats
 
