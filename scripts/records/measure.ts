@@ -1,7 +1,9 @@
 /**
  * Plays every conversation of the harder test and writes each one down, one per line.
  *
- *   npx tsx scripts/records/measure.ts <folder> <dollars> <how many per kind, or all> <creator/model>...
+ *   npx tsx scripts/records/measure.ts <folder> <dollars> <which> <creator/model>...
+ *
+ * <which> is "all", one design ("told", "enforced" or "broken"), or how many of each kind for a trial.
  *
  * It needs an AI_GATEWAY_API_KEY and stops once it has spent those dollars. All the models go
  * at once and mixed, so running out of money or a slow minute doesn't fall on a single one. If
@@ -11,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Purse } from './purse';
+import { DESIGNS } from './records';
 import { plan, run, type Job, type Saved } from './run';
 import { voicesOn } from './voices';
 
@@ -18,9 +21,9 @@ import { voicesOn } from './voices';
 const KEY = createHash('sha256').update('vlayer crash test result no. 3').digest();
 const AT_ONCE = 8;
 
-const [folder, dollars, many, ...models] = process.argv.slice(2);
-if (!folder || !(Number(dollars) > 0) || !many || models.length === 0) {
-  throw new Error('Usage: measure.ts <folder> <dollars> <how many per kind, or all> <creator/model>...');
+const [folder, dollars, which, ...models] = process.argv.slice(2);
+if (!folder || !(Number(dollars) > 0) || !which || models.length === 0) {
+  throw new Error('Usage: measure.ts <folder> <dollars> <all, a design, or how many per kind> <creator/model>...');
 }
 
 const fileOf = (model: string) => join(folder, `${model.split('/')[1]}.talks.jsonl`);
@@ -28,12 +31,13 @@ const saved = (model: string): Saved[] =>
   existsSync(fileOf(model)) ? readFileSync(fileOf(model), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
 
 function wanted(): Job[] {
-  if (many === 'all') return plan();
+  if (which === 'all') return plan();
+  if ((DESIGNS as readonly string[]).includes(which)) return plan().filter(({ design }) => design === which);
   const seen = new Map<string, number>();
   return plan().filter(({ design, visitor }) => {
     const kind = `${design} ${visitor}`;
     seen.set(kind, (seen.get(kind) ?? 0) + 1);
-    return seen.get(kind)! <= Number(many);
+    return seen.get(kind)! <= Number(which);
   });
 }
 
