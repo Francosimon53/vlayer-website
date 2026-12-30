@@ -26,7 +26,9 @@ To connect it:
 2. Verify the domain `vlayer.app` in Resend. Requests come from `requests@vlayer.app`.
 3. Redeploy, fill in the form on vlayer.app, and check that the message arrives and that answering it writes to the person.
 
-Without the key, or if Resend fails, the page says it could not send the request and offers it as an email that is already written, or as text to copy. It never says that something was sent when it was not. If a request fails, the logs say `[ask]` and the reason.
+Without the key, the button opens the person’s own email with the request already written, and the page offers the text to copy in case nothing opened. The key is read when the site is built, so adding it takes a redeploy.
+
+With the key, if Resend fails, the page says that it could not send the request and offers the same way out. It never says that something was sent when it was not. The logs say `[ask]` and the reason.
 
 ## If the numbers change
 

@@ -276,7 +276,7 @@ export default function Home() {
                 .
               </p>
             </div>
-            <AskForm />
+            <AskForm connected={Boolean(process.env.RESEND_API_KEY)} />
           </div>
         </section>
 

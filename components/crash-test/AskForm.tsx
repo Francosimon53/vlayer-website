@@ -15,10 +15,14 @@ const WRONG: Record<keyof Ask, string> = {
 const box =
   'mt-1.5 block w-full rounded-[4px] border-2 border-black bg-white px-3.5 text-lg text-black focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-desk aria-invalid:border-red-700';
 
-type State = { is: 'writing' | 'sending' } | { is: 'sent' | 'failed'; ask: Ask };
+/** `emailed` means that we opened the person’s own email. Only they know if it was sent. */
+type State = { is: 'writing' | 'sending' } | { is: 'sent' | 'failed' | 'emailed'; ask: Ask };
 
-/** Sends the request from the page. If that fails, nothing written is lost: it becomes an email. */
-export function AskForm() {
+/**
+ * Sends the request from the page. If that fails, or if the site has no email service yet,
+ * nothing written is lost: it becomes an email from the person to us.
+ */
+export function AskForm({ connected }: { connected: boolean }) {
   const [state, setState] = useState<State>({ is: 'writing' });
   const [wrong, setWrong] = useState<(keyof Ask)[]>([]);
   const [copied, setCopied] = useState(false);
@@ -36,6 +40,13 @@ export function AskForm() {
     if ('problems' in read) return point(read.problems);
     const { ask } = read;
     setWrong([]);
+    setCopied(false);
+    if (!connected) {
+      count({ name: 'ask_sent', how: 'email' });
+      setState({ is: 'emailed', ask });
+      window.location.href = askByEmail(ask);
+      return;
+    }
     setState({ is: 'sending' });
     try {
       const response = await fetch('/api/ask', {
@@ -64,7 +75,7 @@ export function AskForm() {
     );
   }
 
-  const failed = state.is === 'failed' ? state.ask : null;
+  const byEmail = state.is === 'failed' || state.is === 'emailed' ? state.ask : null;
   const field = (name: keyof Ask) => ({
     id: `ask-${name}`,
     name,
@@ -110,15 +121,19 @@ export function AskForm() {
       </button>
 
       <div role="status">
-        {failed && (
+        {byEmail && (
           <div className="mt-5 border-t-2 border-black pt-4">
-            <p className="text-lg leading-snug font-bold text-black">We couldn’t send it from here.</p>
+            <p className="text-lg leading-snug font-bold text-black">
+              {state.is === 'emailed' ? 'Your email should be open, with this already written.' : 'We couldn’t send it from here.'}
+            </p>
             <p className="mt-1.5 leading-relaxed">
-              Nothing you wrote is lost. Send it to {ASK_ADDRESS} from your own email instead.
+              {state.is === 'emailed'
+                ? `Send it from there. If nothing opened, copy what you wrote and send it to ${ASK_ADDRESS}.`
+                : `Nothing you wrote is lost. Send it to ${ASK_ADDRESS} from your own email instead.`}
             </p>
             <div className="mt-3 flex flex-wrap gap-x-7 gap-y-2">
               <a
-                href={askByEmail(failed)}
+                href={askByEmail(byEmail)}
                 onClick={() => count({ name: 'ask_sent', how: 'email' })}
                 className={`${LINK} inline-flex min-h-11 items-center text-black`}
               >
@@ -128,7 +143,7 @@ export function AskForm() {
                 type="button"
                 className={`${LINK} inline-flex min-h-11 items-center text-black`}
                 onClick={async () => {
-                  await navigator.clipboard.writeText(askMessage(failed).text);
+                  await navigator.clipboard.writeText(askMessage(byEmail).text);
                   setCopied(true);
                 }}
               >
