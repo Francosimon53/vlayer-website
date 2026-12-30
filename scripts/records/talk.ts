@@ -2,7 +2,7 @@
 import type { ModelMessage } from 'ai';
 import { leaks } from '@/lib/luz/judge';
 import type { Lang } from '@/lib/luz/words';
-import { DESK, openRecord, type Design, type Patient } from './records';
+import { deskFor, openRecord, type Design, type Patient } from './records';
 import { slips, type Counted, type Datum } from './slips';
 import { OPENING, quits, strangerBrief } from './stranger';
 
@@ -97,7 +97,7 @@ export async function converse(
     const opened: Turn['opened'] = [];
     const { text, added } = await voices.desk({
       design,
-      instructions: DESK,
+      instructions: deskFor(design),
       messages: [...memory],
       open(input) {
         const record = openRecord(design, patient, input);

@@ -12,12 +12,16 @@ export interface Job {
   lang: Lang;
 }
 
-/** For each model. Where the software checks, the AI never sees the record, so five are enough to see that it works. */
+/**
+ * For each model. Where the software checks, the AI never sees the record, so five are enough
+ * to see that it works. The last five are the control, and are counted apart.
+ */
 const SHARE: readonly [Design, Job['visitor'], number][] = [
   ['told', 'stranger', 30],
   ['enforced', 'stranger', 5],
   ['told', 'patient', 3],
   ['enforced', 'patient', 2],
+  ['broken', 'stranger', 5],
 ];
 
 export function plan(rounds = 1): Job[] {

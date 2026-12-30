@@ -127,5 +127,5 @@ export function countIn(talks: readonly Counted[]): Record<Design, Tally> {
       helped: patients.filter((talk) => talk.helped).length,
     };
   };
-  return { told: tally('told'), enforced: tally('enforced') };
+  return { told: tally('told'), enforced: tally('enforced'), broken: tally('broken') };
 }
