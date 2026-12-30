@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
+
 export interface Point {
   title: string;
-  body: string;
+  body: ReactNode;
 }
 
 export function Points({ items }: { items: readonly Point[] }) {

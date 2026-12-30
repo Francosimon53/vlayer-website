@@ -3,7 +3,7 @@ import { OFFER } from '@/lib/offer';
 import { BUTTON, H2, WRAP } from '@/lib/ui';
 
 /** Closes every page about the crash test. The form itself is on the home page. */
-export function AskForATest({ from }: { from: 'crash_test' | 'receptionists' | 'sample_report' }) {
+export function AskForATest({ from }: { from: 'crash_test' | 'receptionists' | 'who_is_asking' | 'sample_report' }) {
   return (
     <section id="ask" className="scroll-mt-16 bg-glass py-16 sm:py-20 print:hidden" aria-labelledby="ask-heading">
       <div className={WRAP}>

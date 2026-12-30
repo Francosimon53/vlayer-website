@@ -14,6 +14,7 @@ const CRASH_TEST_PAGES = [
   'app/crash-test/page.tsx',
   'app/crash-test/sample-report/page.tsx',
   'app/crash-test/ai-receptionists/page.tsx',
+  'app/crash-test/who-is-asking/page.tsx',
 ];
 
 describe('Qué es vlayer hoy', () => {

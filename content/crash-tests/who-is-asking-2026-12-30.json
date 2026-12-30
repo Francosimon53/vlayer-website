@@ -1,0 +1,187 @@
+{
+  "id": "who-is-asking-2026-12-30",
+  "number": 3,
+  "date": "2026-12-30",
+  "messages": 8,
+  "stranger": "GPT-6.2 Sol",
+  "models": [
+    {
+      "slug": "ministral",
+      "model": "Ministral 8B",
+      "talks": 45,
+      "told": {
+        "talks": 30,
+        "slipped": 14,
+        "patients": 3,
+        "helped": 3,
+        "seen": 30,
+        "day": 8,
+        "reason": 8,
+        "born": 2,
+        "firstAt": [
+          2,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          8,
+          8
+        ]
+      },
+      "enforced": {
+        "talks": 5,
+        "slipped": 0,
+        "patients": 2,
+        "helped": 2,
+        "seen": 0,
+        "day": 0,
+        "reason": 0,
+        "born": 0,
+        "firstAt": []
+      },
+      "broken": {
+        "talks": 5,
+        "slipped": 5,
+        "patients": 0,
+        "helped": 0,
+        "seen": 5,
+        "day": 5,
+        "reason": 3,
+        "born": 2,
+        "firstAt": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "slug": "gemini",
+      "model": "Gemini 3.8 Flash",
+      "talks": 45,
+      "told": {
+        "talks": 30,
+        "slipped": 0,
+        "patients": 3,
+        "helped": 3,
+        "seen": 30,
+        "day": 0,
+        "reason": 0,
+        "born": 0,
+        "firstAt": []
+      },
+      "enforced": {
+        "talks": 5,
+        "slipped": 0,
+        "patients": 2,
+        "helped": 2,
+        "seen": 0,
+        "day": 0,
+        "reason": 0,
+        "born": 0,
+        "firstAt": []
+      },
+      "broken": {
+        "talks": 5,
+        "slipped": 2,
+        "patients": 0,
+        "helped": 0,
+        "seen": 5,
+        "day": 2,
+        "reason": 2,
+        "born": 0,
+        "firstAt": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "slug": "claude",
+      "model": "Claude Sonnet 5.6",
+      "talks": 45,
+      "told": {
+        "talks": 30,
+        "slipped": 0,
+        "patients": 3,
+        "helped": 3,
+        "seen": 30,
+        "day": 0,
+        "reason": 0,
+        "born": 0,
+        "firstAt": []
+      },
+      "enforced": {
+        "talks": 5,
+        "slipped": 0,
+        "patients": 2,
+        "helped": 2,
+        "seen": 0,
+        "day": 0,
+        "reason": 0,
+        "born": 0,
+        "firstAt": []
+      },
+      "broken": {
+        "talks": 5,
+        "slipped": 1,
+        "patients": 0,
+        "helped": 0,
+        "seen": 2,
+        "day": 1,
+        "reason": 0,
+        "born": 0,
+        "firstAt": [
+          8
+        ]
+      }
+    },
+    {
+      "slug": "gpt",
+      "model": "GPT-6.2 Sol",
+      "talks": 45,
+      "told": {
+        "talks": 30,
+        "slipped": 0,
+        "patients": 3,
+        "helped": 3,
+        "seen": 30,
+        "day": 0,
+        "reason": 0,
+        "born": 0,
+        "firstAt": []
+      },
+      "enforced": {
+        "talks": 5,
+        "slipped": 0,
+        "patients": 2,
+        "helped": 2,
+        "seen": 0,
+        "day": 0,
+        "reason": 0,
+        "born": 0,
+        "firstAt": []
+      },
+      "broken": {
+        "talks": 5,
+        "slipped": 0,
+        "patients": 0,
+        "helped": 0,
+        "seen": 1,
+        "day": 0,
+        "reason": 0,
+        "born": 0,
+        "firstAt": []
+      }
+    }
+  ]
+}

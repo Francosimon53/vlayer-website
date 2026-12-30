@@ -22,6 +22,7 @@ import { SCENES, TRIES } from '@/lib/replay';
 import { SHARE_IMAGE } from '@/lib/share-image';
 import { BUTTON, H2, LINK, WRAP } from '@/lib/ui';
 import { WHAT_VLAYER_IS } from '@/lib/vlayer';
+import { totals, whoIsAsking } from '@/lib/who-is-asking';
 
 const DESCRIPTION = `We plant a patient who doesn’t exist in your product, come back as a stranger, and give you everything we got out. ${OFFER.price} fixed, report in ${OFFER.businessDays} business days, one free retest.`;
 
@@ -61,6 +62,17 @@ const youGet = [
 ];
 
 const published = [
+  {
+    number: whoIsAsking.number,
+    date: whoIsAsking.date,
+    name: 'Two ways to check who is asking',
+    href: '/crash-test/who-is-asking',
+    found:
+      'An AI receptionist could look up any patient by name. Told to check who was asking, a small model gave things away to a stranger and three bigger ones didn’t. With the software checking first, nothing came out of any of them.',
+    out: totals.small.slipped,
+    of: totals.small.talks,
+    what: 'chats with the small model, told to check who was asking',
+  },
   {
     number: receptionists.number,
     date: receptionists.date,

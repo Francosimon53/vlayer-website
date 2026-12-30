@@ -32,6 +32,7 @@ describe('La portada', () => {
       'app/crash-test/page.tsx',
       'app/crash-test/sample-report/page.tsx',
       'app/crash-test/ai-receptionists/page.tsx',
+      'app/crash-test/who-is-asking/page.tsx',
       'components/crash-test/AskForATest.tsx',
       'components/crash-test/AskForm.tsx',
     ];

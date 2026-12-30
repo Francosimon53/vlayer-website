@@ -4,6 +4,7 @@ import { getAllPosts } from '@/lib/blog';
 const PAGES = [
   '',
   '/crash-test',
+  '/crash-test/who-is-asking',
   '/crash-test/ai-receptionists',
   '/crash-test/sample-report',
   '/luz',

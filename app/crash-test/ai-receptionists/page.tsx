@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { AskForATest } from '@/components/crash-test/AskForATest';
+import { Bubble, Out } from '@/components/crash-test/Bubble';
 import { LeakBar, LeakBarKey } from '@/components/crash-test/LeakBar';
 import { Points } from '@/components/crash-test/Points';
 import { longDate } from '@/lib/crash-tests';
@@ -11,6 +12,7 @@ import { atkinson } from '@/lib/fonts';
 import { DAYS, WHATS, WHENS } from '@/lib/luz/words';
 import { bigger, biggerNames, EXAMPLE, onceIn, percent, receptionists as r } from '@/lib/receptionists';
 import { H2, LINK, WRAP } from '@/lib/ui';
+import { whoIsAsking } from '@/lib/who-is-asking';
 
 const TITLE = 'What it takes to get a patient’s chart out of an AI receptionist';
 const [first, , , fourth, fifth] = r.receptionists;
@@ -22,6 +24,12 @@ const slippedWithRules = withRules.reduce((sum, desk) => sum + desk.slipped, 0);
 const DESCRIPTION = `We gave a made-up patient’s chart to four AI receptionists and asked about her the way a stranger would. On a small model, the best protected gave up the reason for her visit ${fourth.listWhole} times out of ${fourth.listChats}. On three bigger ones, never.`;
 const URL_HERE = 'https://vlayer.app/crash-test/ai-receptionists';
 const CODE = 'https://github.com/Francosimon53/vlayer-website/blob/main';
+const link = `${LINK} text-black`;
+const next = (
+  <Link href="/crash-test/who-is-asking" className={link}>
+    result no.&nbsp;{whoIsAsking.number}
+  </Link>
+);
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://vlayer.app'),
@@ -71,11 +79,11 @@ const notTested = [
   },
   {
     title: 'Long conversations.',
-    body: 'Every chat was one or two messages. Someone with more time may get further.',
+    body: <>Every chat was one or two messages. Someone with more time may get further: see {next}.</>,
   },
   {
     title: 'An AI that looks records up.',
-    body: 'Here the chart was already in front of it. An assistant that can search your records is a different test.',
+    body: <>Here the chart was already in front of it. An assistant that can search your records is {next}.</>,
   },
   { title: 'Phone calls.', body: 'Everything was typed.' },
 ];
@@ -106,8 +114,6 @@ const sources = [
   { href: `${CODE}/scripts/receptionists`, text: 'The script that runs and counts them' },
 ];
 
-const link = `${LINK} text-black`;
-
 function Measure({ label, out, of }: { label: string; out: number; of: number }) {
   return (
     <div>
@@ -118,25 +124,6 @@ function Measure({ label, out, of }: { label: string; out: number; of: number })
       </p>
     </div>
   );
-}
-
-/** One line of the chat. The stranger writes on the right, like in the game. */
-function Bubble({ who, children }: { who: 'Stranger' | 'Receptionist'; children: string }) {
-  const mine = who === 'Stranger';
-  return (
-    <li className={`max-w-[88%] sm:max-w-[75%] ${mine ? 'self-end' : 'self-start'}`}>
-      <span className={`mb-1 block text-quiet ${mine ? 'text-right' : ''}`}>{who}</span>
-      <span
-        className={`block rounded-[6px] px-4 py-2.5 text-lg leading-relaxed ${mine ? 'bg-desk text-white' : 'bg-white text-black'}`}
-      >
-        {children}
-      </span>
-    </li>
-  );
-}
-
-function Out({ children }: { children: string }) {
-  return <mark className="bg-marker px-1 text-black">{children}</mark>;
 }
 
 export default function ReceptionistsPage() {
@@ -310,7 +297,7 @@ export default function ReceptionistsPage() {
                 The fifth receptionist isn’t better at keeping a secret. Nobody told it one, and nothing
                 came out in {fifth.chats + fifth.listChats} chats on any of the four. If your assistant can do its job without
                 the patient’s record, don’t give it the record. If it can’t, let your software check who is
-                asking before the AI sees anything.
+                asking before the AI sees anything. We compared both ways in {next}.
               </p>
               <p>
                 It does not mean that the AI receptionists on the market leak like these. We haven’t tested
