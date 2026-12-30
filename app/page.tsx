@@ -21,6 +21,7 @@ import { receptionists } from '@/lib/receptionists';
 import { SCENES, TRIES } from '@/lib/replay';
 import { SHARE_IMAGE } from '@/lib/share-image';
 import { BUTTON, H2, LINK, WRAP } from '@/lib/ui';
+import ruleCatalog from './mcp/rule-catalog.json';
 
 const TITLE = 'Crash tests for AI that handles patient data';
 const DESCRIPTION = `We plant a patient who doesn’t exist in your product, come back as a stranger, and give you everything we got out. ${OFFER.price} fixed, report in ${OFFER.businessDays} business days, one free retest.`;
@@ -57,6 +58,24 @@ const youGet = [
   {
     title: 'One free retest.',
     body: `Within ${OFFER.retestDays} days of the report, once you’ve made your changes. Before and after go side by side.`,
+  },
+];
+
+/**
+ * What he has built that has to do with a crash test, and nothing else about him. The rules are
+ * counted in the catalog each build copies from the scanner. The versions, with
+ * `npm view verification-layer time`: 50 in 2026, read on December 29.
+ */
+const built = [
+  {
+    name: 'vlayer’s HIPAA scanner',
+    href: 'https://www.npmjs.com/package/verification-layer',
+    what: `It reads the code of a health app and points to what puts patient data at risk. Open source, ${ruleCatalog.total} rules, 50 versions published in 2026.`,
+  },
+  {
+    name: firstResult.subject.name,
+    href: 'https://www.ariaba.app',
+    what: 'AI that drafts Medicaid reauthorizations for behavior-therapy clinics, from their case records. It was the first product he put through a crash test.',
   },
 ];
 
@@ -218,16 +237,22 @@ export default function Home() {
               <h2 id="who" className={H2}>
                 {OFFER.responsible} answers for every test
               </h2>
-              <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed">
-                <p>
-                  He founded vlayer, and he is the one you write to, from the first email to the retest.
-                </p>
-                <p>
-                  He supervised production at a Goodyear tire plant for ten years. Later he worked with patients in
-                  Florida, as a behavior technician, until 2025. Now he builds documentation software for behavior-analysis
-                  agencies, and it was the first thing he put through a crash test.
-                </p>
-              </div>
+              <p className="mt-4 text-lg leading-relaxed text-pretty">
+                He founded vlayer and builds AI for healthcare. He is the one you write to, from the first email to the
+                retest. Two of the things he has built:
+              </p>
+              <ul className="mt-6">
+                {built.map((thing) => (
+                  <li key={thing.name} className="border-t border-line py-6">
+                    <h3 className="text-xl font-bold">
+                      <a href={thing.href} className={`${LINK} text-black`}>
+                        {thing.name}
+                      </a>
+                    </h3>
+                    <p className="mt-2 text-lg leading-relaxed text-pretty">{thing.what}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
             <div>
               <h2 className={H2}>We tested ourselves first</h2>
