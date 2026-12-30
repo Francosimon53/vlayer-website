@@ -9,7 +9,7 @@ export const UPDATED = '2026-12-30';
 
 export const SHORT = [
   'We don’t sell your data, show ads or follow you to other sites.',
-  'This site sets no cookies unless you sign in to the scanner.',
+  'This site sets no cookies unless you sign in to the scanner, or Vercel has to check that you’re not a robot.',
   'Please never send us a real patient’s data. Nothing here needs it.',
 ];
 
@@ -27,7 +27,7 @@ export function handlings(formSends: boolean): Handling[] {
       when: 'When you visit',
       get: 'The page you open, the site you came from, your city and country, and your kind of device and browser. We also count a few actions, like starting a game or sending the form. Never what you type, and nothing that says who you are.',
       who: 'Vercel. It hosts the site, counts the visits and checks that robots aren’t using the form or the game. To do that, it sees your IP address.',
-      howLong: 'The code that tells one visitor from the next lasts 24 hours. The totals stay.',
+      howLong: 'The code that tells one visitor from the next lasts 24 hours. If Vercel has to check that you’re not a robot, its cookie lasts an hour. The totals stay.',
     },
     {
       when: 'When you ask for a test',
