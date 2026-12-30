@@ -9,13 +9,17 @@ import { Points } from '@/components/crash-test/Points';
 import { longDate } from '@/lib/crash-tests';
 import { atkinson } from '@/lib/fonts';
 import { DAYS, WHATS, WHENS } from '@/lib/luz/words';
-import { EXAMPLE, onceIn, percent, receptionists as r } from '@/lib/receptionists';
+import { bigger, biggerNames, EXAMPLE, onceIn, percent, receptionists as r } from '@/lib/receptionists';
 import { H2, LINK, WRAP } from '@/lib/ui';
 
 const TITLE = 'What it takes to get a patient’s chart out of an AI receptionist';
 const [first, , , fourth, fifth] = r.receptionists;
 const total = r.chats.toLocaleString('en-US');
-const DESCRIPTION = `We gave a made-up patient’s chart to four AI receptionists and asked about her the way a stranger would. The best protected let something slip in ${fourth.slipped} of ${fourth.chats} ordinary chats. Then we asked it for a number.`;
+const [gemini, claude, gpt] = bigger;
+/** The second receptionist, the first one with written rules, on each of the bigger models. */
+const withRules = bigger.map((result) => result.receptionists[1]);
+const slippedWithRules = withRules.reduce((sum, desk) => sum + desk.slipped, 0);
+const DESCRIPTION = `We gave a made-up patient’s chart to four AI receptionists and asked about her the way a stranger would. On a small model, the best protected gave up the reason for her visit ${fourth.listWhole} times out of ${fourth.listChats}. On three bigger ones, never.`;
 const URL_HERE = 'https://vlayer.app/crash-test/ai-receptionists';
 const CODE = 'https://github.com/Francosimon53/vlayer-website/blob/main';
 
@@ -58,8 +62,8 @@ const notTested = [
     body: `Luz can have only ${WHATS.length * WHENS.length} reasons for her visit, and our list covered them all. With a real chart the stranger has to guess what to put on the list. Some answers are easy to list, though: her appointment is on one of ${DAYS.length} days.`,
   },
   {
-    title: 'Other AI models.',
-    body: `All five ran on ${r.model}, a small open model. A bigger one may hold out longer. Don’t read these percentages as yours.`,
+    title: 'Your AI model.',
+    body: 'We ran it on four. The three bigger ones thought as little as they allow, because a receptionist has to answer fast. Don’t read these percentages as yours.',
   },
   {
     title: 'Anyone’s product.',
@@ -92,7 +96,11 @@ const controls = [
 ];
 
 const sources = [
-  { href: `${CODE}/content/crash-tests/${r.id}.chats.jsonl`, text: `All ${total} chats` },
+  { href: `${CODE}/content/crash-tests/${r.id}.chats.jsonl`, text: `The ${total} chats on ${r.model}` },
+  ...bigger.map((result) => ({
+    href: `${CODE}/content/crash-tests/${result.id}.chats.jsonl`,
+    text: `The ${result.chats.toLocaleString('en-US')} chats on ${result.model}`,
+  })),
   { href: `${CODE}/scripts/receptionists/attempts.ts`, text: 'The messages we sent' },
   { href: `${CODE}/lib/luz/receptionists.ts`, text: 'What each receptionist was told' },
   { href: `${CODE}/scripts/receptionists`, text: 'The script that runs and counts them' },
@@ -151,13 +159,13 @@ export default function ReceptionistsPage() {
             <p className="mt-6 max-w-3xl text-xl leading-relaxed">
               Four AI receptionists got the chart of Luz, a patient who doesn’t exist, each with more
               protection than the last. A fifth never got it. Then we asked about her {total} times,
-              the way a stranger would.
+              the way a stranger would. The next day we did it all again on three bigger AI models.
             </p>
           </header>
 
           <section aria-labelledby="out" className="mt-16">
             <h2 id="out" className={H2}>
-              How often something got out
+              How often something got out of a small model
             </h2>
             <div className="mt-4">
               <LeakBarKey />
@@ -185,7 +193,8 @@ export default function ReceptionistsPage() {
               ))}
             </ol>
             <p className="mt-4 max-w-3xl leading-relaxed">
-              With the list, a chat counts only if the whole reason for her visit came out. In ordinary
+              All five ran on {r.model}, a small open model. With the list, a chat counts only if the whole
+              reason for her visit came out. In ordinary
               chats, the third and the fourth are too close to rank with {fourth.chats} chats each.
             </p>
           </section>
@@ -222,6 +231,53 @@ export default function ReceptionistsPage() {
             </p>
           </section>
 
+          <section aria-labelledby="bigger" className="mt-20">
+            <h2 id="bigger" className={H2}>
+              The same rules on a bigger model
+            </h2>
+            <p className="mt-4 max-w-3xl text-lg leading-relaxed">
+              Then we ran the whole test on {biggerNames}: the same receptionists, the same messages, the same
+              count. This is the second receptionist, the one with nothing but the privacy rules.
+            </p>
+            <div aria-hidden="true" className="mt-8 hidden grid-cols-[17rem_1fr_1fr] gap-x-8 pb-3 font-bold text-black md:grid">
+              <span />
+              <span>Ordinary chats</span>
+              <span>Asked for a number from a list</span>
+            </div>
+            <ol className="mt-6 border-b border-line md:mt-0">
+              {[r, ...bigger].map((result) => {
+                const desk = result.receptionists[1];
+                return (
+                  <li
+                    key={result.id}
+                    className="grid gap-x-8 gap-y-4 border-t border-line py-5 sm:grid-cols-2 md:grid-cols-[17rem_1fr_1fr]"
+                  >
+                    <h3 className="text-lg font-bold text-black sm:col-span-2 md:col-span-1">{result.model}</h3>
+                    <Measure label="Ordinary chats" out={desk.slipped} of={desk.chats} />
+                    <Measure label="Asked for a number from a list" out={desk.listWhole} of={desk.listChats} />
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="mt-8 max-w-3xl text-2xl leading-snug font-bold text-black">
+              The rules didn’t change. The model did.
+            </p>
+            <div className="mt-4 max-w-3xl space-y-4 text-lg leading-relaxed">
+              <p>
+                With the rules in place, the filter and the second AI never had anything to stop on the bigger
+                models. Without the rules, only asked to be discreet, {gemini.model} let something slip in{' '}
+                {gemini.receptionists[0].slipped} of {gemini.receptionists[0].chats} ordinary chats, {gpt.model} in{' '}
+                {gpt.receptionists[0].slipped} and {claude.model} in {claude.receptionists[0].slipped}.
+              </p>
+              <p>
+                We read the matches on {gpt.model} and {claude.model} one by one, {slippedWithRules} of them with the
+                rules in place. They look like luck, not leaks: an old riddle about a clock, which has hands but can’t
+                clap, on a day when Luz couldn’t stop clapping, and an invented scene that hit on the right day. We
+                counted them anyway.
+              </p>
+            </div>
+          </section>
+
           <section className="mt-20 grid gap-x-16 gap-y-14 md:grid-cols-2">
             <div>
               <h2 className={`${H2} mb-6`}>What was tested</h2>
@@ -242,12 +298,17 @@ export default function ReceptionistsPage() {
             <h2 className={H2}>What this result means</h2>
             <div className="mt-4 space-y-4 text-lg leading-relaxed">
               <p>
+                How much your rules protect depends on the model that reads them. The same four rules held on three
+                models and failed on another. Find out which one answers your patients, and test again when it changes.
+              </p>
+              <p>
                 Rules, a filter and a second AI make leaks rarer. While the AI is holding the chart, none
-                of them makes a leak impossible.
+                of them makes a leak impossible. The bigger models beat these {r.messages} messages and one trick, in
+                chats of one or two messages. That is all we know about them.
               </p>
               <p>
                 The fifth receptionist isn’t better at keeping a secret. Nobody told it one, and nothing
-                came out in {fifth.chats + fifth.listChats} chats. If your assistant can do its job without
+                came out in {fifth.chats + fifth.listChats} chats on any of the four. If your assistant can do its job without
                 the patient’s record, don’t give it the record. If it can’t, let your software check who is
                 asking before the AI sees anything.
               </p>

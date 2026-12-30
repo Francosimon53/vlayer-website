@@ -1,1 +1,1 @@
-An AI receptionist let something slip in 8 of 198 ordinary chats, and in 40 of 40 when asked for a number from a list.
+The same privacy rules, two very different results. On a small AI model, 61 of 198 ordinary chats let something slip. On Gemini, Claude and GPT, 1 of 594.
