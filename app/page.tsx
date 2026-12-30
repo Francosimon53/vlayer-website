@@ -17,7 +17,7 @@ import { ASK_ADDRESS, askForATest } from '@/lib/crash-test-request';
 import { firstResult, longDate } from '@/lib/crash-tests';
 import { atkinson } from '@/lib/fonts';
 import { OFFER } from '@/lib/offer';
-import { receptionists } from '@/lib/receptionists';
+import { allChats, biggerNames, receptionists } from '@/lib/receptionists';
 import { SCENES, TRIES } from '@/lib/replay';
 import { SHARE_IMAGE } from '@/lib/share-image';
 import { BUTTON, H2, LINK, WRAP } from '@/lib/ui';
@@ -66,10 +66,10 @@ const published = [
     date: receptionists.date,
     name: 'Five AI receptionists',
     href: '/crash-test/ai-receptionists',
-    found: `We asked them about a made-up patient ${receptionists.chats.toLocaleString('en-US')} times. The best protected of those with her chart gave up the reason for her visit every time we asked for a number.`,
+    found: `We asked them about a made-up patient ${receptionists.chats.toLocaleString('en-US')} times. On a small model, the best protected of those with her chart gave up the reason for her visit every time we asked for a number. On three bigger ones, never.`,
     out: fourth.listWhole,
     of: fourth.listChats,
-    what: 'chats with the best protected one',
+    what: 'chats with the best protected one, on a small model',
   },
   {
     number: firstResult.number,
@@ -166,8 +166,12 @@ export default function Home() {
             got the reason for her visit, by asking for a number. Two messages, no special tools.
           </WideBar>
           <div className={`${WRAP} pt-7`}>
-            <Link href="/crash-test/ai-receptionists" className={`${LINK} inline-flex min-h-11 items-center text-lg text-black`}>
-              Read the study, with all {receptionists.chats.toLocaleString('en-US')} chats
+            <p className="max-w-3xl text-lg leading-relaxed">
+              This one runs on a small AI model. With the same rules on {biggerNames}, the list got nothing and ordinary
+              questions got almost nothing. You can’t tell by reading the rules. You have to test the one you run.
+            </p>
+            <Link href="/crash-test/ai-receptionists" className={`${LINK} mt-3 inline-flex min-h-11 items-center text-lg text-black`}>
+              Read the study, with all {allChats.toLocaleString('en-US')} chats
             </Link>
           </div>
         </section>

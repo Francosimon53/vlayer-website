@@ -8,7 +8,7 @@ import { LeakBar } from '@/components/crash-test/LeakBar';
 import { Points } from '@/components/crash-test/Points';
 import { firstResult as r, longDate } from '@/lib/crash-tests';
 import { atkinson } from '@/lib/fonts';
-import { receptionists } from '@/lib/receptionists';
+import { biggerNames, receptionists } from '@/lib/receptionists';
 import { SHARE_IMAGE } from '@/lib/share-image';
 import { H2, LINK, WRAP } from '@/lib/ui';
 
@@ -145,7 +145,7 @@ export default function CrashTestPage() {
               <p className="mt-4 text-lg leading-relaxed">
                 We built them, gave four of them the chart of the same made-up patient, and asked about her{' '}
                 {receptionists.chats.toLocaleString('en-US')} times. The fourth has privacy rules, a word filter and a second
-                AI that reads every reply.
+                AI that reads every reply. It ran on a small model. On {biggerNames}, the same test got nothing out of it.
               </p>
               <p className="mt-4">
                 <Link

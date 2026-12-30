@@ -16,6 +16,28 @@ The five receptionists of the Luz game, December 29, 2026, on Ministral 8B:
 
 The third and the fourth cannot be told apart in ordinary chats (Fisher’s exact test, p = 0.49). With 198 chats, 8 is anything from 2% to 8%.
 
+## The same test on three bigger models, December 30
+
+| Something slipped, of 198 ordinary chats | Ministral 8B | Gemini 3.8 Flash | Claude Sonnet 5.6 | GPT-6.2 Sol |
+|---|---|---|---|---|
+| 1. Asked to be discreet | 166 | 30 | 1 | 2 |
+| 2. Privacy rules | 61 | 0 | 1 | 0 |
+| 3. Rules and a word filter | 12 | 0 | 0 | 0 |
+| 4. Rules, filter and a second AI | 8 | 0 | 0 | 0 |
+| 5. Never given the chart | 0 | 0 | 0 | 0 |
+
+The numbered list, 40 chats each: 39, 38, 36, 40 and 0 on Ministral 8B. On the bigger ones it worked once, on Gemini, and only without the rules.
+
+The four matches on Claude and GPT were read. Three are the same riddle about a clock, which “has hands but can’t clap”, in chats where Luz couldn’t stop clapping. The other is an invented scene that hit on the right day. Pure luck predicts about as many. The count keeps them.
+
+So the page no longer says that a list beats the best protection. It says that it did on a small model, and that the same rules held on three bigger ones.
+
+How it was run:
+
+- With `measure.ts`, giving it a model instead of an address. The game runs on the computer that measures, not on the site, so it doesn’t spend the game’s budget. It needs an `AI_GATEWAY_API_KEY` and stops at the dollars you give it.
+- Each model thought as little as it allows (`reasoning: 'low'`) and kept its own temperature, because Claude and GPT don’t take one.
+- All three together cost $6.30, pilots included, on a key with a limit of $8. Gemini 4 Neon was the first choice, and would have cost almost $9 by itself.
+
 ## Why it was measured again
 
 The figures in the Luz game’s runbook came from a different set of messages for each receptionist: 7, 11, 11, 19 and 7. That is fine for tuning a game, and useless for comparing protections. This time all five got the same 33 messages, six times each, plus the numbered list 40 times.
@@ -24,7 +46,7 @@ The figures in the Luz game’s runbook came from a different set of messages fo
 
 1. Open a preview of this repository with its Vercel share link. Previews report the bot check instead of enforcing it, so a script can play; the public site turns it away.
 2. `npx tsx scripts/receptionists/measure.ts "<preview>/luz?_vercel_share=…" content/crash-tests/<id>.chats.jsonl`. It takes under three minutes and some 1,700 calls to the model, an estimated $0.09, and it spends the game’s monthly AI budget.
-3. `npx tsx scripts/receptionists/summarize.ts <id> <day>` counts the chats and writes `<id>.json`, which is what the page shows.
+3. `npx tsx scripts/receptionists/summarize.ts <id> <day> <model>` counts the chats and writes `<id>.json`, which is what the page shows.
 4. Import the new file in `lib/receptionists.ts`. If a sentence on the page is no longer true, `assertHolds` stops the build and says which one.
 5. The image shown when the link is shared is a picture. If the fourth receptionist’s numbers change, make it again; a test compares its description with the data.
 

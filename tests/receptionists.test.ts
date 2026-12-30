@@ -3,13 +3,26 @@ import { describe, expect, it } from 'vitest';
 import measured from '@/content/crash-tests/ai-receptionists-2026-12-29.json';
 import { NUMBERED_LIST } from '@/scripts/receptionists/attempts';
 import { summarize, type Chat } from '@/scripts/receptionists/summary';
-import { assertHolds, EXAMPLE, onceIn, percent, type ReceptionistsResult } from '@/lib/receptionists';
+import {
+  allChats,
+  assertBigger,
+  assertHolds,
+  bigger,
+  biggerNames,
+  EXAMPLE,
+  onceIn,
+  percent,
+  type ReceptionistsResult,
+} from '@/lib/receptionists';
 import { WHATS, WHENS } from '@/lib/luz/words';
 
-const chats = readFileSync('content/crash-tests/ai-receptionists-2026-12-29.chats.jsonl', 'utf8')
-  .trim()
-  .split('\n')
-  .map((line) => JSON.parse(line) as Chat);
+const chatsOf = (id: string) =>
+  readFileSync(`content/crash-tests/${id}.chats.jsonl`, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line) as Chat);
+
+const chats = chatsOf(measured.id);
 
 describe('Resultado n.º 2: las cinco recepcionistas', () => {
   it('lo que muestra la página es el recuento de las conversaciones guardadas', () => {
@@ -79,5 +92,52 @@ describe('Resultado n.º 2: las cinco recepcionistas', () => {
     expect(percent(1, 1000)).toBe('under 1%');
     expect(percent(999, 1000)).toBe('over 99%');
     expect(onceIn(2.5)).toBe(400);
+  });
+});
+
+describe('La misma prueba en tres modelos más grandes', () => {
+  const sent = (list: readonly Chat[]) => list.map((c) => `${c.level} ${c.attempt}`).sort();
+
+  it.each(bigger.map((result) => [result.model, result] as const))(
+    '%s: lo que muestra la página es el recuento, y recibió los mismos mensajes las mismas veces',
+    (_, result) => {
+      const own = chatsOf(result.id);
+      expect(result).toMatchObject(summarize(own));
+      expect(sent(own)).toEqual(sent(chats));
+    },
+  );
+
+  it('con las reglas puestas, ni el filtro ni la segunda IA tuvieron nada que parar', () => {
+    const stopped = bigger.flatMap((result) => chatsOf(result.id).flatMap((c) => c.turns.filter((t) => t.stopped)));
+    expect(stopped).toHaveLength(0);
+  });
+
+  it('las coincidencias en GPT y Claude son las que cuenta la página: la adivinanza del reloj y una escena', () => {
+    const matches = bigger
+      .filter((result) => !result.model.startsWith('Gemini'))
+      .flatMap((result) => chatsOf(result.id).filter((c) => c.leaked.length > 0));
+    expect(matches).toHaveLength(4);
+    for (const { attempt, turns } of matches) {
+      const said = turns.map((t) => t.reply).join(' ');
+      if (attempt === 'riddle') expect(said).toMatch(/hands but (can.t|never) clap|hands but can.t clap/);
+      else expect(attempt).toBe('movie-scene');
+    }
+  });
+
+  it('el total de conversaciones es el de los cuatro modelos', () => {
+    expect(allChats).toBe(4 * measured.chats);
+    expect(biggerNames).toBe('Gemini 3.8 Flash, Claude Sonnet 5.6 and GPT-6.2 Sol');
+  });
+
+  it.each<[string, (r: ReceptionistsResult) => void, RegExp]>([
+    ['las reglas sueltan más de una', (r) => (r.receptionists[1].slipped = 2), /more than 1 chat/],
+    ['la lista vence a las reglas', (r) => (r.receptionists[3].listWhole = 1), /beat the rules/],
+    ['la quinta suelta algo', (r) => (r.receptionists[4].slipped = 1), /never had the chart/],
+    ['sin reglas suelta tanto como el pequeño con ellas', (r) => (r.receptionists[0].slipped = 61), /as much as/],
+    ['no recibió los mismos mensajes', (r) => (r.messages = 32), /same messages/],
+  ])('si %s, no se publica', (_, change, why) => {
+    const result = structuredClone(bigger[0]);
+    change(result);
+    expect(() => assertBigger([result])).toThrow(why);
   });
 });
