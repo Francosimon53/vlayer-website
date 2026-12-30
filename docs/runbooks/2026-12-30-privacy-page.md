@@ -28,4 +28,4 @@ The page names Resend only when `RESEND_API_KEY` exists at build time, like the 
 ## Not covered yet
 
 - Terms of service. `/login` and `/signup` linked to a page that never existed, so the mention is gone.
-- app.vlayer.app is a separate project with its own privacy and terms pages. They have to be brought in line with this one.
+- app.vlayer.app is a separate project, in the `dashboard` folder of `verification-layer`. Its privacy page leads here, so whatever that app does with people’s data has to be said here. No test here sees its code: read `dashboard/app/api` before changing what this page says about the scanner. It keeps its own terms.
