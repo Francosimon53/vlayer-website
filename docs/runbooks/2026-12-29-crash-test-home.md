@@ -21,11 +21,15 @@ The home page now sells one thing: the crash test. The HIPAA scanner has its own
 
 It sends the request to hello@vlayer.app through Resend, with the person’s address as the reply address. Nothing is stored on this site, and nothing the person wrote reaches the logs.
 
-To connect it:
+Connected on December 30, 2026:
 
-1. Add Resend to the `vlayer-website` project, from the Vercel Marketplace or with a key made at resend.com, as `RESEND_API_KEY`.
-2. Verify the domain `vlayer.app` in Resend. Requests come from `requests@vlayer.app`.
-3. Redeploy, fill in the form on vlayer.app, and check that the message arrives and that answering it writes to the person.
+| What | Where |
+|---|---|
+| The account | Resend, the “francosimon” team, on the free plan |
+| The key | `RESEND_API_KEY` in the `vlayer-website` project, only in production. In Resend it is called “vlayer.app request form”, and it can only send, and only from vlayer.app |
+| The DNS records, in Vercel | `resend._domainkey` (TXT), `rsend` and `send` (CNAME). Google’s records for the inbox are separate, and Resend’s offer to receive mail stays off: its MX record would take the inbox away from Google |
+
+To change the key, make another one in Resend with the same limits, replace the value in Vercel and redeploy. Then fill in the form on vlayer.app and check that the message arrives and that answering it writes to the person.
 
 Without the key, the button opens the person’s own email with the request already written, and the page offers the text to copy in case nothing opened. The key is read when the site is built, so adding it takes a redeploy.
 
