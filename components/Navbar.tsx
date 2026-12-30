@@ -17,10 +17,8 @@ const MENUS = {
     links: [
       { name: 'Crash tests', href: '/' },
       { name: 'Scanner', href: '/scanner' },
-      { name: 'Pricing', href: '/scanner#pricing' },
       { name: 'Blog', href: '/blog' },
       { name: 'Playground', href: 'https://play.vlayer.app' },
-      { name: 'Docs', href: 'https://docs.vlayer.app' },
       { name: 'GitHub', href: 'https://github.com/Francosimon53/verification-layer' },
     ],
     action: { name: 'Get Started', href: '/scanner#get-started' },

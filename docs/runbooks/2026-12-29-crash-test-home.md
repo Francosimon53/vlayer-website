@@ -13,9 +13,9 @@ The home page now sells one thing: the crash test. The HIPAA scanner has its own
 | The questions a security team asks, with the rule behind each one | `lib/standards.ts` |
 | The request form | `components/crash-test/AskForm.tsx` and `app/api/ask/route.ts` |
 | The image shown when a link is shared | `public/og/home.png`. It is a picture: `lib/share-image.ts` describes it and a test compares its numbers |
-| The scanner | `/scanner`, the old home page whole |
+| The scanner | `/scanner`, the old home page without the plans |
 
-`vlayer.app/#pricing`, `/#features` and `/#get-started` still work: the page sends them to the same section of `/scanner`. The README of `verification-layer` links to the first one.
+`vlayer.app/#features` and `/#get-started` still work: the page sends them to the same section of `/scanner`. `/#pricing` opens the page, which has no prices any more.
 
 ## The form
 

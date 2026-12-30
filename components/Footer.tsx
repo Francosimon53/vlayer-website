@@ -17,9 +17,6 @@ const scanner = {
   title: 'HIPAA scanner',
   links: [
     { name: 'Overview', href: '/scanner' },
-    { name: 'Pricing', href: '/scanner#pricing' },
-    { name: 'For agencies', href: '/agencies' },
-    { name: 'Docs', href: 'https://docs.vlayer.app' },
     { name: 'Playground', href: 'https://play.vlayer.app' },
     { name: 'Demo app', href: 'https://github.com/Francosimon53/vlayer-demo-nextjs' },
     { name: 'GitHub', href: 'https://github.com/Francosimon53/verification-layer' },

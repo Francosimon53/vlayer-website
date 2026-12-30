@@ -6,7 +6,6 @@ import Hero from '@/components/Hero';
 import HowItWorks from '@/components/HowItWorks';
 import Integrations from '@/components/Integrations';
 import Navbar from '@/components/Navbar';
-import Pricing from '@/components/Pricing';
 
 const title = 'vlayer HIPAA scanner: compliance scanning for healthcare apps';
 const description =
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title, description },
 };
 
-/** What used to be the home page, whole. */
+/** What used to be the home page, without the plans. */
 export default function ScannerPage() {
   return (
     <main>
@@ -29,7 +28,6 @@ export default function ScannerPage() {
       <Features />
       <HowItWorks />
       <Integrations />
-      <Pricing />
       <CTA />
       <Footer />
     </main>

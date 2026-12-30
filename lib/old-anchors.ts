@@ -1,10 +1,15 @@
 /**
- * Sections that were on the home page until the scanner got its own. The scanner’s README and
- * whoever saved a link still point at vlayer.app/#pricing.
+ * Sections that were on the home page until the scanner got its own. Whoever saved a link still
+ * points at vlayer.app/#pricing. The scanner has no prices any more, so that one opens the page.
  */
-export const OLD_ANCHORS = ['pricing', 'features', 'get-started'] as const;
+const MOVED = new Map<string, string>([
+  ['pricing', '/scanner'],
+  ['features', '/scanner#features'],
+  ['get-started', '/scanner#get-started'],
+]);
+
+export const OLD_ANCHORS = [...MOVED.keys()];
 
 export function whereItMoved(hash: string): string | null {
-  const id = hash.replace(/^#/, '');
-  return (OLD_ANCHORS as readonly string[]).includes(id) ? `/scanner#${id}` : null;
+  return MOVED.get(hash.replace(/^#/, '')) ?? null;
 }

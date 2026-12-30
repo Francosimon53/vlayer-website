@@ -9,7 +9,6 @@ const PAGES = [
   '/luz',
   '/luz/es',
   '/scanner',
-  '/agencies',
   '/blog',
   '/privacy',
 ];

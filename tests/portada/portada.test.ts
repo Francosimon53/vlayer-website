@@ -10,10 +10,12 @@ const read = (file: string) => readFileSync(file, 'utf8');
 
 describe('La portada', () => {
   it('los enlaces viejos a la portada llegan a la página del escáner, a una sección que existe', () => {
-    const sections = ['Features', 'Pricing', 'CTA', 'Hero', 'HowItWorks', 'Integrations'].map((c) => read(`components/${c}.tsx`)).join();
+    const sections = ['Features', 'CTA', 'Hero', 'HowItWorks', 'Integrations'].map((c) => read(`components/${c}.tsx`)).join();
+    expect(OLD_ANCHORS).toEqual(['pricing', 'features', 'get-started']);
     for (const id of OLD_ANCHORS) {
-      expect(whereItMoved(`#${id}`)).toBe(`/scanner#${id}`);
-      expect(sections).toContain(`id="${id}"`);
+      const [page, section] = whereItMoved(`#${id}`)?.split('#') ?? [];
+      expect(page).toBe('/scanner');
+      if (section) expect(sections).toContain(`id="${section}"`);
     }
   });
 

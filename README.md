@@ -9,7 +9,7 @@ Live at **[vlayer.app](https://vlayer.app)**.
 - **The crash test**: what it is, what it costs and how to ask for one ([vlayer.app](https://vlayer.app)), the [results](https://vlayer.app/crash-test) and a [sample report](https://vlayer.app/crash-test/sample-report).
 - **The evidence**, in [`content/crash-tests`](./content/crash-tests): the counts of result no. 1, and every chat of result no. 2, word for word.
 - **[The Luz game](https://vlayer.app/luz)**: five AI receptionists and a made-up patient. Anyone can try to get her file out.
-- **[The HIPAA scanner](https://vlayer.app/scanner)**: the open-source tool vlayer began as. Its code is in [verification-layer](https://github.com/Francosimon53/verification-layer).
+- **[The HIPAA scanner](https://vlayer.app/scanner)**: the open-source tool vlayer began as. It’s free and runs on your computer; its accounts and paid plans are closed. Its code is in [verification-layer](https://github.com/Francosimon53/verification-layer).
 
 ## Security
 
@@ -31,8 +31,6 @@ Open upstream issues from dogfooding the scanner on this site:
 
 - [Next.js 16](https://nextjs.org/) with App Router
 - TypeScript
-- [Supabase](https://supabase.com) for authentication
-- [Stripe](https://stripe.com) for billing
 - [DOMPurify](https://github.com/cure53/DOMPurify) for content sanitization
 - Deployed on [Vercel](https://vercel.com)
 
@@ -49,7 +47,10 @@ The site will be available at `http://localhost:3000`.
 
 | Variable | Purpose |
 |---|---|
-| `AGENCY_PAYMENT_LINK_URL` | Stripe Payment Link for the $149/mo Agency plan, used by the CTAs on `/agencies`. If unset, the CTA falls back to the signup flow so the page is never broken. Paste the existing Payment Link URL — do **not** create a new Stripe product. |
+| `RESEND_API_KEY` | Sends what people write in the request form. Without it, the button opens their own email with the request written. |
+| `LUZ_GAME_SECRET` | Seals the games at `/luz`. Without it, each build makes its own, so a redeploy ends the games in progress. |
+
+Both are optional.
 
 Available scripts:
 
