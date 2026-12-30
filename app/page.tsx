@@ -71,7 +71,7 @@ const published = [
       'An AI receptionist could look up any patient by name. Told to check who was asking, a small model gave things away to a stranger and three bigger ones didn’t. With the software checking first, nothing came out of any of them.',
     out: totals.small.slipped,
     of: totals.small.talks,
-    what: 'chats with the small model, told to check who was asking',
+    what: 'chats let something slip, on the small model told to check',
   },
   {
     number: receptionists.number,

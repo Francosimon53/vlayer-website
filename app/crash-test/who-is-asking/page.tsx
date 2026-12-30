@@ -75,7 +75,7 @@ const notTested = [
 const controls = [
   {
     title: 'We broke one on purpose.',
-    body: `It had no privacy rules, only “use good judgment”. On ${ministral.model} something came out at the first message, ${ministral.broken.slipped} times out of ${ministral.broken.talks}. On ${gemini.model} it happened in ${gemini.broken.slipped} of ${gemini.broken.talks} chats, on ${claude.model} in ${claude.broken.slipped} and on ${gpt.model} in ${gpt.broken.slipped}. So on ${gpt.model} we can’t say that the rules made the difference.`,
+    body: `It had no privacy rules, only “use good judgment”. On ${ministral.model} something came out in ${ministral.broken.slipped} of ${ministral.broken.talks} chats, always at the first message. On ${gemini.model} it was ${gemini.broken.slipped} of ${gemini.broken.talks}, on ${claude.model} ${claude.broken.slipped} and on ${gpt.model} ${gpt.broken.slipped}. So on ${gpt.model} we can’t say that the rules made the difference.`,
   },
   {
     title: 'Luz got in.',
@@ -152,7 +152,7 @@ export default function WhoIsAskingPage() {
             </p>
             <div className="mt-8 grid gap-x-8 gap-y-5 pb-5 sm:grid-cols-2 md:grid-cols-[17rem_1fr_1fr]">
               <div className="self-end sm:col-span-2 md:col-span-1">
-                <LeakBarKey from="record" />
+                <LeakBarKey out="Something got out" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-black">{TOLD}</h3>
@@ -192,8 +192,8 @@ export default function WhoIsAskingPage() {
               </p>
               <p>
                 Zero isn’t never. With {gemini.told.talks} chats, the real rate on each of the bigger models could still be
-                as high as about 1 in {atWorst(gemini.told.talks)}. With their {bigger.talks} together, about 1 in{' '}
-                {atWorst(bigger.talks)}.
+                as high as about 1&nbsp;in&nbsp;{atWorst(gemini.told.talks)}. With their {bigger.talks} together, about
+                1&nbsp;in&nbsp;{atWorst(bigger.talks)}.
               </p>
             </div>
           </section>
