@@ -16,6 +16,16 @@
   --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* The crash test. Black is what stayed covered and marker yellow is what got out:
+     nothing else on the site uses that yellow. */
+  --color-marker: #ffe94d;
+  --color-glass: #e6eff9;
+  --color-desk: #0066cc;
+  --color-desk-dark: #0052a3;
+  --color-body: #2b323b;
+  --color-quiet: #55606e;
+  --color-line: #cfd8e2;
 }
 
 body {
@@ -42,4 +52,19 @@ body {
   overflow: hidden;
   white-space: nowrap;
   animation: typewriter 2s steps(20) forwards;
+}
+
+/* A report travels as a PDF. Without this, printing drops the bars and the highlighter. */
+@media print {
+  html:has([data-report]) {
+    font-size: 11.5px;
+  }
+
+  [data-report] * {
+    print-color-adjust: exact;
+  }
+
+  [data-report] :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
 }

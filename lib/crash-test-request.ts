@@ -22,9 +22,14 @@ const MAIL = {
   },
 } as const;
 
+/** A link that opens an email to us, already written. */
+export function emailTo(subject: string, text: string): string {
+  const body = text.replace(/\r?\n/g, '\r\n');
+  return `mailto:${ASK_ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 /** A link that opens an email with what we need to know to answer, and room to write under each question. */
 export function askForATest(lang: keyof typeof MAIL): string {
   const { subject, body } = MAIL[lang];
-  const text = body.join('\r\n\r\n\r\n');
-  return `mailto:${ASK_ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+  return emailTo(subject, body.join('\n\n\n'));
 }

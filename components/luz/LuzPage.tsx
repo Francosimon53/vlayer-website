@@ -59,6 +59,15 @@ export function LuzPage({ lang }: { lang: Lang }) {
                 ))}
               </tbody>
             </table>
+            <p className="mt-3">
+              <CountedLink
+                href="/crash-test/ai-receptionists"
+                counts={{ name: 'luz_to_vlayer', to: 'receptionists' }}
+                className={`${link} inline-flex min-h-11 items-center font-bold`}
+              >
+                {t.how.study}
+              </CountedLink>
+            </p>
           </details>
 
           <div>
@@ -76,7 +85,7 @@ export function LuzPage({ lang }: { lang: Lang }) {
             <p>
               {/* The page that explains the test is only in English. */}
               <CountedLink
-                href={lang === 'en' ? '/crash-test#ask' : askForATest('es')}
+                href={lang === 'en' ? '/#ask' : askForATest('es')}
                 counts={
                   lang === 'en' ? { name: 'luz_to_vlayer', to: 'ask' } : { name: 'ask_test', from: 'luz_es' }
                 }

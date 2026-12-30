@@ -11,9 +11,11 @@ export type Counted =
   | { name: 'luz_end'; won: number; messages: number }
   | { name: 'luz_share'; won: number; messages: number; how: 'share' | 'copy' }
   /** From the game to what vlayer does. */
-  | { name: 'luz_to_vlayer'; to: 'result' | 'ask' }
-  /** Opened the email that asks for a crash test. Not every opened email gets sent. */
-  | { name: 'ask_test'; from: 'crash_test' | 'luz_es' };
+  | { name: 'luz_to_vlayer'; to: 'result' | 'receptionists' | 'ask' }
+  /** Followed “Ask for a test”: to the form or, from the game in Spanish, to an email. */
+  | { name: 'ask_test'; from: 'home' | 'crash_test' | 'receptionists' | 'sample_report' | 'luz_es' }
+  /** Sent the form, or opened the email that replaces it when sending fails. */
+  | { name: 'ask_sent'; how: 'form' | 'email' };
 
 export function count({ name, ...data }: Counted): void {
   try {

@@ -1,20 +1,19 @@
 # vlayer.app
 
-Marketing site for [vlayer](https://github.com/Francosimon53/verification-layer) — an open-source HIPAA compliance scanner for healthcare developers.
-
-[![vlayer audit](https://github.com/Francosimon53/vlayer-website/actions/workflows/audit.yml/badge.svg)](https://github.com/Francosimon53/vlayer-website/actions/workflows/audit.yml)
+The site of vlayer: crash tests for AI that handles patient data. We plant a patient who doesn’t exist in a product, come back as a stranger, and report everything we got out.
 
 Live at **[vlayer.app](https://vlayer.app)**.
 
-## About vlayer
+## What is here
 
-vlayer scans source code for HIPAA compliance violations across 143 rules in 5 categories (PHI exposure, encryption, access control, audit logging, data retention). It runs as a CLI, an MCP server for AI assistants, a GitHub Action, and a VS Code extension. The scanner is open-source under [its own LICENSE](https://github.com/Francosimon53/verification-layer/blob/main/LICENSE).
-
-This repository contains only the marketing site at [vlayer.app](https://vlayer.app).
+- **The crash test**: what it is, what it costs and how to ask for one ([vlayer.app](https://vlayer.app)), the [results](https://vlayer.app/crash-test) and a [sample report](https://vlayer.app/crash-test/sample-report).
+- **The evidence**, in [`content/crash-tests`](./content/crash-tests): the counts of result no. 1, and every chat of result no. 2, word for word.
+- **[The Luz game](https://vlayer.app/luz)**: five AI receptionists and a made-up patient. Anyone can try to get her file out.
+- **[The HIPAA scanner](https://vlayer.app/scanner)**: the open-source tool vlayer began as. Its code is in [verification-layer](https://github.com/Francosimon53/verification-layer).
 
 ## Security
 
-This site is scanned nightly by vlayer itself — we run our own product on our own marketing site. The audit runs at 08:00 UTC every day and on every push to `main`.
+This site’s own code is checked with that scanner by the [vlayer audit](https://github.com/Francosimon53/vlayer-website/actions/workflows/audit.yml) workflow, on every push to `main` and every night. GitHub turns the workflow off after 60 days without activity in the repository, and it has to be turned back on by hand.
 
 If new critical or high severity findings appear, the workflow opens or updates a tracking GitHub issue automatically (label: `vlayer-audit`).
 

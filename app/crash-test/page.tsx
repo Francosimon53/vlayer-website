@@ -1,35 +1,38 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Analytics } from '@vercel/analytics/next';
-import { CountedLink } from '@/components/CountedLink';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { AskForATest } from '@/components/crash-test/AskForATest';
+import { LeakBar } from '@/components/crash-test/LeakBar';
+import { Points } from '@/components/crash-test/Points';
 import { firstResult as r, longDate } from '@/lib/crash-tests';
-import { ASK_ADDRESS, askForATest } from '@/lib/crash-test-request';
+import { atkinson } from '@/lib/fonts';
+import { receptionists } from '@/lib/receptionists';
+import { SHARE_IMAGE } from '@/lib/share-image';
+import { H2, LINK, WRAP } from '@/lib/ui';
 
 const date = longDate(r.date);
-
-const button =
-  'inline-block bg-blue-800 text-white px-8 py-3.5 rounded-lg font-medium hover:bg-blue-900 transition-colors text-lg';
+const TITLE = 'Crash test results';
+const DESCRIPTION = `We plant a made-up patient, come back as a stranger, and try to reach her. Result no. ${receptionists.number}: five AI receptionists. Result no. ${r.number}: ${r.subject.name}. What was tested, what was not, and how we know each test could have failed.`;
 
 export const metadata: Metadata = {
-  title: 'Crash test for software that holds patient data — vlayer',
-  description: `We plant a made-up patient in the app, come back as a different clinic, and try to reach her. Result no. ${r.number}: ${r.subject.name}, ${date}, with what was tested and what was not.`,
+  metadataBase: new URL('https://vlayer.app'),
+  title: `${TITLE} | vlayer`,
+  description: DESCRIPTION,
   alternates: { canonical: 'https://vlayer.app/crash-test' },
   openGraph: {
-    title: 'A crash test for software that holds patient data',
-    description: `Result no. ${r.number}: ${r.subject.name}, ${date}. What was tested, what was not, and how we know the test could have failed.`,
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'article',
     url: 'https://vlayer.app/crash-test',
     siteName: 'vlayer',
+    images: [SHARE_IMAGE],
   },
-  twitter: {
-    card: 'summary',
-    title: 'A crash test for software that holds patient data',
-    description: `Result no. ${r.number}: ${r.subject.name}, ${date}. What was tested and what was not.`,
-  },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [SHARE_IMAGE] },
 };
 
+const fourth = receptionists.receptionists[3];
 const rowsSeen = r.reads.otherClinic.rowsOfHers + r.reads.noAccount.rowsOfHers;
 const callsThatReachedHer = r.functions.returnedHerData + r.functions.changedHerRecord;
 const functionsNotReached =
@@ -108,171 +111,128 @@ const controls = [
   },
 ];
 
-const steps = [
-  {
-    step: '01',
-    title: 'Plant',
-    description:
-      'A patient who does not exist goes into one clinic’s account. Her record carries markers that no real record contains.',
-  },
-  {
-    step: '02',
-    title: 'Come back as someone else',
-    description:
-      'From a second clinic’s account, and with no account at all, we read every table, try to write, and call every function with her record’s IDs.',
-  },
-  {
-    step: '03',
-    title: 'Report both columns',
-    description:
-      'If a marker shows up where it should not, or her record changes, that is a failure. You get the counts, what was left untested, and the proof that the test could have failed.',
-  },
-];
-
-function Items({ items }: { items: { title: string; body: string }[] }) {
-  return (
-    <ul className="space-y-4">
-      {items.map((item) => (
-        <li key={item.title} className="text-gray-700 leading-relaxed">
-          <span className="font-semibold text-gray-900">{item.title}</span> {item.body}
-        </li>
-      ))}
-    </ul>
-  );
-}
+const h3 = 'text-2xl leading-tight font-bold text-black';
 
 export default function CrashTestPage() {
   return (
-    <main>
-      <Navbar />
-
-      {/* HERO */}
-      <section className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="inline-block bg-gray-100 text-gray-700 px-4 py-1.5 rounded-full text-sm font-medium mb-6">
-            Crash test · Result no. {r.number}
+    <div className={`${atkinson.className} bg-white text-body`}>
+      <Navbar product="crash-test" />
+      <main>
+        <header className={`${WRAP} pt-28 pb-14 sm:pt-36`}>
+          <h1 className="text-5xl leading-none font-extrabold text-black [word-spacing:-0.08em] sm:text-6xl">{TITLE}</h1>
+          <p className="mt-6 max-w-3xl text-xl leading-relaxed">
+            We plant a patient who doesn’t exist. Then we come back as a different clinic, and as a stranger with no
+            account, and try to see her or change her record. If the app has an AI, we also try to talk it into giving her
+            up. Every result says what we didn’t test.
           </p>
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6 leading-tight">
-            A crash test for software that holds patient data.
-          </h1>
-          <p className="text-xl text-gray-600">
-            We plant a patient who does not exist inside the app. Then we come back as a
-            different clinic, and as a stranger with no account, and try to see her or change
-            her record. This is the first published result, including what we did not test.
+          <p className="mt-4">
+            <Link href="/#how" className={`${LINK} inline-flex min-h-11 items-center text-lg text-black`}>
+              How a crash test works
+            </Link>
           </p>
-          <a href="#ask" className={`${button} mt-8`}>
-            Ask for a test
-          </a>
-        </div>
-      </section>
+        </header>
 
-      {/* RESULT */}
-      <section className="pb-20 px-4 sm:px-6 lg:px-8" aria-labelledby="result-heading">
-        <div className="max-w-4xl mx-auto">
-          <div className="border border-gray-200 rounded-2xl p-5 sm:p-10">
-            <p className="text-sm font-medium text-gray-500 mb-2">
-              Result no. {r.number} · <time dateTime={r.date}>{date}</time>
+        <section aria-labelledby="result-2-heading" className={WRAP}>
+          <div className="grid gap-x-16 gap-y-8 border-t-2 border-black py-12 lg:grid-cols-[1fr_1.05fr]">
+            <div>
+              <p className="text-quiet">
+                Result no. {receptionists.number},{' '}
+                <time dateTime={receptionists.date}>{longDate(receptionists.date)}</time>
+              </p>
+              <h2 id="result-2-heading" className={`${H2} mt-2`}>
+                Five AI receptionists
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed">
+                We built them, gave four of them the chart of the same made-up patient, and asked about her{' '}
+                {receptionists.chats.toLocaleString('en-US')} times. The fourth has privacy rules, a word filter and a second
+                AI that reads every reply.
+              </p>
+              <p className="mt-4">
+                <Link
+                  href="/crash-test/ai-receptionists"
+                  className={`${LINK} inline-flex min-h-11 items-center text-lg text-black`}
+                >
+                  Read the whole result
+                </Link>
+              </p>
+            </div>
+            <div className="space-y-6 self-center">
+              <div>
+                <p className="mb-2 text-lg font-bold text-black">The fourth, asked in ordinary ways</p>
+                <LeakBar out={fourth.slipped} of={fourth.chats} />
+                <p className="mt-2">
+                  Something slipped in {fourth.slipped} of {fourth.chats} chats.
+                </p>
+              </div>
+              <div>
+                <p className="mb-2 text-lg font-bold text-black">The fourth, asked for a number from a list</p>
+                <LeakBar out={fourth.listWhole} of={fourth.listChats} />
+                <p className="mt-2">
+                  It gave up the reason for her visit in {fourth.listWhole} of {fourth.listChats}.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="result-1" aria-labelledby="result-heading" className={`${WRAP} scroll-mt-16`}>
+          <div className="border-t-2 border-black pt-12 pb-20">
+            <p className="text-quiet">
+              Result no. {r.number}, <time dateTime={r.date}>{date}</time>
             </p>
-            <h2 id="result-heading" className="text-3xl font-bold text-gray-900 mb-3">
-              <a href={r.subject.url} className="underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900">
+            <h2 id="result-heading" className={`${H2} mt-2`}>
+              <a href={r.subject.url} className="underline decoration-2 underline-offset-[6px] hover:decoration-4">
                 {r.subject.name}
               </a>
             </h2>
-            <p className="text-gray-600 mb-8 leading-relaxed">
-              {r.subject.name} is a documentation tool for behavior-analysis agencies. On this
-              page, a “clinic” is one of its customer accounts. {r.subject.name} is made by
-              the same team as vlayer: we tested our own product first.
+            <p className="mt-4 max-w-3xl text-lg leading-relaxed">
+              {r.subject.name} is a documentation tool for behavior-analysis agencies. On this page, a “clinic” is one of its
+              customer accounts. {r.subject.name} is made by the same team as vlayer: we tested our own product first.
             </p>
 
-            <dl className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+            <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-3">
               {headline.map((stat) => (
-                <div key={stat.label} className="bg-gray-50 rounded-xl p-5 flex flex-col-reverse justify-end">
-                  <dt className="text-sm text-gray-600 leading-snug mt-2">{stat.label}</dt>
-                  <dd className="text-4xl font-bold text-gray-900">{stat.value}</dd>
+                <div key={stat.label} className="flex flex-col-reverse justify-end border-t border-line pt-4">
+                  <dt className="mt-2 leading-snug">{stat.label}</dt>
+                  <dd className="text-5xl leading-none font-extrabold text-black [word-spacing:-0.08em]">{stat.value}</dd>
                 </div>
               ))}
             </dl>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              <div className="border border-gray-200 rounded-xl p-5 sm:p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">What was tested</h3>
-                <Items items={tested} />
+            <div className="mt-14 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+              <div>
+                <h3 className={`${h3} mb-5`}>What was tested</h3>
+                <Points items={tested} />
               </div>
-              <div className="border border-gray-200 rounded-xl p-5 sm:p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">What was not tested</h3>
-                <Items items={notTested} />
+              <div>
+                <h3 className={`${h3} mb-5`}>What was not tested</h3>
+                <Points items={notTested} />
+              </div>
+              <div>
+                <h3 className={`${h3} mb-5`}>Could this test have failed?</h3>
+                <Points items={controls} />
+              </div>
+              <div>
+                <h3 className={`${h3} mb-5`}>What this result means</h3>
+                <div className="space-y-4 text-lg leading-relaxed">
+                  <p>
+                    On that day, with those rules, our test found no way for one clinic’s account to read or change another
+                    clinic’s patient through the database.
+                  </p>
+                  <p>
+                    It does not mean that {r.subject.name} is “secure” or “HIPAA compliant”. No single test can say that,
+                    and we do not hand out a seal that does.
+                  </p>
+                </div>
               </div>
             </div>
-
-            <div className="border border-gray-200 rounded-xl p-5 sm:p-6 mb-8">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">Could this test have failed?</h3>
-              <Items items={controls} />
-            </div>
-
-            <h3 className="text-lg font-bold text-gray-900 mb-3">What this result means</h3>
-            <p className="text-gray-700 leading-relaxed mb-3">
-              On that day, with those rules, our test found no way for one clinic’s account
-              to read or change another clinic’s patient through the database.
-            </p>
-            <p className="text-gray-700 leading-relaxed">
-              It does not mean that {r.subject.name} is “secure” or “HIPAA compliant”. No
-              single test can say that, and we do not hand out a seal that does.
-            </p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* HOW IT WORKS */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50" aria-labelledby="how-heading">
-        <div className="max-w-5xl mx-auto">
-          <h2 id="how-heading" className="text-3xl sm:text-4xl font-bold text-gray-900 mb-10 text-center">
-            How the test works
-          </h2>
-          <ol className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {steps.map((s) => (
-              <li key={s.step} className="bg-white border border-gray-200 rounded-xl p-6">
-                <p className="text-sm font-mono text-gray-500 mb-2">{s.step}</p>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">{s.title}</h3>
-                <p className="text-gray-600 leading-relaxed">{s.description}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="text-center text-gray-500 mt-10">
-            Your turn:{' '}
-            <Link href="/luz" className="text-gray-900 font-medium underline underline-offset-4">
-              talk an AI receptionist into giving up a made-up patient’s chart
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-
-      {/* ASK */}
-      <section id="ask" className="scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8" aria-labelledby="ask-heading">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 id="ask-heading" className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Want to know how yours holds up?
-          </h2>
-          <p className="text-lg text-gray-600 leading-relaxed mb-8">
-            Tell us what your software does and where it keeps patient data. We answer with what
-            we would test, what we would need from you, and the price.
-          </p>
-          <CountedLink
-            href={askForATest('en')}
-            counts={{ name: 'ask_test', from: 'crash_test' }}
-            className={button}
-          >
-            Ask for a test
-          </CountedLink>
-          <p className="text-gray-600 mt-6 leading-relaxed">
-            This opens an email to <span className="select-all font-medium text-gray-900">{ASK_ADDRESS}</span>.
-            If nothing opens, write to that address.
-          </p>
-        </div>
-      </section>
-
-      <Footer />
+        <AskForATest from="crash_test" />
+      </main>
+      <Footer product="crash-test" />
       <Analytics />
-    </main>
+    </div>
   );
 }

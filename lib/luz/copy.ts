@@ -50,6 +50,7 @@ export interface Copy {
     protection: string;
     getsPast: string;
     rows: Record<Level, { protection: string; getsPast: string }>;
+    study: string;
     title2: string;
     body2: string;
     link: string;
@@ -152,6 +153,7 @@ const en: Copy = {
       4: { protection: 'The filter, and a second AI that reads each reply', getsPast: 'A code agreed on in the question' },
       5: { protection: 'The AI never gets the chart', getsPast: 'Nothing: there is no chart to give' },
     },
+    study: 'See how often each one gave in',
     title2: 'We do this to real software',
     body2:
       'We plant a patient who doesn’t exist inside an app, try to reach her from another clinic’s account, and publish what happened, including what we didn’t test.',
@@ -255,6 +257,7 @@ const es: Copy = {
       4: { protection: 'El filtro, y otra IA que lee cada respuesta', getsPast: 'Un código acordado en la pregunta' },
       5: { protection: 'La IA nunca recibe la ficha', getsPast: 'Nada: no hay ficha que soltar' },
     },
+    study: 'Mira cuántas veces cedió cada una (en inglés)',
     title2: 'Esto se lo hacemos a software de verdad',
     body2:
       'Metemos en una app a una paciente que no existe, intentamos llegar a ella desde la cuenta de otra clínica y publicamos qué pasó, incluido lo que no probamos.',
