@@ -1,57 +1,59 @@
 ---
-title: "AI Coding in Healthcare: What Must Be Checked Before Every Merge"
+title: "AI Coding in Healthcare: What to Check Before You Merge"
 date: "2026-04-23"
-description: "5 patterns AI coding tools generate that violate HIPAA, and how to catch them automatically."
+description: "Five things to check before you merge code that an AI tool wrote for a health app."
 tags: ["ai", "cursor", "copilot", "hipaa"]
 ---
 
-AI coding tools write correct code. They do not write compliant code.
+An AI coding tool can write code that works, passes its tests and still exposes patient data. So can a person.
 
-Copilot, Cursor, and Claude generate working functions that pass tests — and violate HIPAA in ways that are hard to spot. They've been trained on millions of repos, most of which don't handle PHI.
+Here are five things to look for before you merge. We made up the prompts and the code to show each problem. They don't come from any tool in particular. Under each one is what vlayer 0.28.2, our open-source scanner, prints about that problem.
 
-Here are 5 patterns we see AI tools generate that vlayer catches.
+## 1. The whole patient in an error log
 
-## 1. Logging patient objects for debugging
+You ask: "Add error handling to this patient update function."
 
-You prompt: "Add error handling to this patient lookup function."
-
-AI generates:
+You could get this:
 
 ```typescript
-async function getPatient(id: string) {
+async function updatePatient(id: string, patient: Patient) {
   try {
-    const patient = await db.patients.findUnique({ where: { id } });
-    if (!patient) throw new Error(`Patient not found: ${id}`);
-    return patient;
+    return await db.patients.update({ where: { id }, data: patient });
   } catch (err) {
-    console.error('Patient lookup failed:', err, { patientId: id });
+    console.error('Patient update failed:', err, patient);
     throw err;
   }
 }
 ```
 
-Looks clean. But in production, `err` might contain the full database row with SSN, DOB, and diagnosis in the stack trace.
+It looks careful. But each time an update fails, the full record goes to your logs.
 
 vlayer output:
 
 ```
-CRITICAL  phi-console-log
-  PHI detected in console.error statement
-  File: lib/patients.ts:7
+CRITICAL lib/patients.ts:5  PHI Data in Error Logs or Thrown Errors
 ```
 
-## 2. Hardcoding credentials in config files
+**Fix:** Log the ID and leave the record out:
 
-You prompt: "Set up a PostgreSQL connection pool."
+```typescript
+console.error('Update failed', { patientId: id });
+```
 
-AI generates:
+Be careful with `err` too. If an email is already taken, for example, the Postgres error includes that email.
+
+## 2. A password in the code
+
+You ask: "Set up a PostgreSQL connection pool."
+
+You could get this:
 
 ```typescript
 import { Pool } from 'pg';
 
 const pool = new Pool({
   host: 'db.healthapp.com',
-  database: 'patients',
+  database: 'healthapp',
   user: 'admin',
   password: 'healthcare_prod_2024',
   ssl: false,
@@ -61,22 +63,27 @@ const pool = new Pool({
 vlayer output:
 
 ```
-CRITICAL  hardcoded-password
-  Hardcoded password detected
-  File: lib/db.ts:7
-
-CRITICAL  encryption-ssl-disabled
-  SSL disabled may expose PHI during transmission
-  File: lib/db.ts:8
+CRITICAL lib/db.ts:7  Hardcoded password detected
+CRITICAL lib/db.ts:7  Hardcoded Credentials Detected
+CRITICAL lib/db.ts:8  Encryption issue: SSL disabled
 ```
 
-AI tools don't know about your `.env` file. They generate working defaults.
+**Fix:** Keep the connection string in an environment variable, and turn SSL on:
 
-## 3. SQL string concatenation
+```typescript
+import { Pool } from 'pg';
 
-You prompt: "Write a search function for patients by name."
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: true },
+});
+```
 
-AI generates:
+## 3. A name pasted into SQL
+
+You ask: "Write a search function for patients by name."
+
+You could get this:
 
 ```typescript
 async function searchPatients(name: string) {
@@ -86,19 +93,18 @@ async function searchPatients(name: string) {
 }
 ```
 
+Whoever types in the search box can change the query.
+
 vlayer output:
 
 ```
-CRITICAL  sql-template-literal
-  SQL with template literal interpolation — vulnerable to injection
-  File: lib/search.ts:2
-
-MEDIUM  select-star
-  SELECT * on sensitive table retrieves more data than necessary
-  File: lib/search.ts:2
+CRITICAL lib/search.ts:2  SQL query with template literal interpolation
+HIGH     lib/search.ts:2  PHI Data Access Without Role/Permission Verification
+MEDIUM   lib/search.ts:2  SELECT * on sensitive table
+MEDIUM   lib/search.ts:2  SELECT * on PHI Tables Violates Minimum Necessary Principle
 ```
 
-**Fix the AI wrote:**
+**Fix:** Send the name as a parameter, and ask only for the fields you need:
 
 ```typescript
 async function searchPatients(name: string) {
@@ -110,11 +116,13 @@ async function searchPatients(name: string) {
 }
 ```
 
-## 4. Storing PHI in client-side state
+vlayer still prints the HIGH line for this version, because nothing checks who is searching. That's number 5.
 
-You prompt: "Cache the patient list so we don't refetch on every page navigation."
+## 4. Patient data saved in the browser
 
-AI generates:
+You ask: "Cache the patient list so we don't load it again on every page."
+
+You could get this:
 
 ```typescript
 'use client';
@@ -129,31 +137,33 @@ useEffect(() => {
 }, []);
 ```
 
+That list isn't encrypted, and it's still on the device after the person logs out.
+
 vlayer output:
 
 ```
-CRITICAL  phi-localstorage
-  PHI stored in localStorage without encryption
-  File: components/Dashboard.tsx:8
+CRITICAL components/Dashboard.tsx:8  PHI stored in localStorage
+CRITICAL components/Dashboard.tsx:8  ePHI Stored Without Encryption at Rest
+MEDIUM   components/Dashboard.tsx:8  PHI caching detected
 ```
 
-AI tools default to localStorage for caching. For PHI, you need server-side caching or in-memory only.
+**Fix:** Keep the list in memory, or cache it on the server.
 
-## 5. Missing authentication on API routes
+## 5. Routes that anyone can call
 
-You prompt: "Create a REST API for patient CRUD operations."
+You ask: "Create a REST API for patient records."
 
-AI generates four clean route handlers — GET, POST, PUT, DELETE — none of which check authentication.
+You could get clean routes that work, with nothing that checks who is calling. Here are two:
 
 ```typescript
 export async function GET() {
-  const patients = await db.patients.findMany();
-  return Response.json(patients);
+  const { rows } = await pool.query('SELECT id, name, diagnosis FROM patients');
+  return Response.json(rows);
 }
 
 export async function DELETE(req: Request) {
   const { id } = await req.json();
-  await db.patients.delete({ where: { id } });
+  await pool.query('DELETE FROM patients WHERE id = $1', [id]);
   return Response.json({ deleted: true });
 }
 ```
@@ -161,30 +171,38 @@ export async function DELETE(req: Request) {
 vlayer output:
 
 ```
-HIGH  no-auth-middleware
-  PHI endpoint has no authentication check
-  File: app/api/patients/route.ts:1
-
-MEDIUM  audit-unlogged-delete
-  PHI delete operation may lack audit logging
-  File: app/api/patients/route.ts:7
+HIGH     app/api/patients/route.ts:2  PHI Data Access Without Role/Permission Verification
+HIGH     app/api/patients/route.ts:8  PHI Data Access Without Role/Permission Verification
 ```
 
-AI generates correct CRUD. It doesn't add auth, audit logging, or RBAC — because you didn't ask for it, and most training data doesn't include it.
+**Fix:** Check the role before the query. This is the first route, with the check:
 
-## The solution
+```typescript
+export async function GET() {
+  const provider = await requireRole('provider');
+  const { rows } = await pool.query(
+    'SELECT id, name, diagnosis FROM patients WHERE provider_id = $1',
+    [provider.id]
+  );
+  return Response.json(rows);
+}
+```
 
-Don't stop using AI tools. They're fast and mostly right. But add a compliance check between "AI wrote it" and "it's merged":
+It also helps to put the rules in the prompt: who can call each route, which patients they can see, and that every change gets logged.
+
+Look for this one yourself too. If the query is written as `db.patients.findMany()`, vlayer 0.28.2 doesn't notice that the check is missing.
+
+## Where the scan fits
+
+Keep using the tools. Add one step before the merge:
+
+1. The AI writes the code.
+2. You review it.
+3. The scan looks for exposed patient data.
+4. You merge.
 
 ```bash
-npx verification-layer scan ./src
+npx verification-layer scan ./src --verbose
 ```
 
-Every PR. Every time. 143 rules that catch what AI tools miss.
-
-The workflow:
-
-1. AI writes the code
-2. You review the logic
-3. vlayer checks the compliance
-4. Merge with confidence
+A scan misses things, and so does a review. Use both. You can [run the scan on every pull request](/blog/fail-pr-on-phi).
