@@ -13,7 +13,7 @@ export type Counted =
   /** From the game to what vlayer does. */
   | { name: 'luz_to_vlayer'; to: 'result' | 'receptionists' | 'ask' }
   /** Followed “Ask for a test”: to the form or, from the game in Spanish, to an email. */
-  | { name: 'ask_test'; from: 'home' | 'crash_test' | 'receptionists' | 'sample_report' | 'luz_es' }
+  | { name: 'ask_test'; from: 'home' | 'crash_test' | 'receptionists' | 'who_is_asking' | 'sample_report' | 'luz_es' }
   /** Sent the form, or opened the email that replaces it when sending fails. */
   | { name: 'ask_sent'; how: 'form' | 'email' };
 

@@ -10,12 +10,12 @@ export function LeakBar({ out, of, slim = false }: { out: number; of: number; sl
   );
 }
 
-export function LeakBarKey() {
+export function LeakBarKey({ out = 'Something from her chart got out' }: { out?: string }) {
   return (
     <p className="flex flex-wrap gap-x-6 gap-y-2">
       <span className="flex items-center gap-2">
         <span aria-hidden="true" className="h-4 w-6 border-2 border-black bg-marker" />
-        Something from her chart got out
+        {out}
       </span>
       <span className="flex items-center gap-2">
         <span aria-hidden="true" className="h-4 w-6 bg-black" />

@@ -1,0 +1,1 @@
+Who checks who is asking? On a small AI model told to check, 14 of 30 chats with a stranger let something slip. On three bigger ones, 0 of 90. When the software did the checking, 0 of 20, on all four models.

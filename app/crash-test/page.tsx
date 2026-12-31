@@ -11,10 +11,11 @@ import { atkinson } from '@/lib/fonts';
 import { biggerNames, receptionists } from '@/lib/receptionists';
 import { SHARE_IMAGE } from '@/lib/share-image';
 import { H2, LINK, WRAP } from '@/lib/ui';
+import { totals, whoIsAsking } from '@/lib/who-is-asking';
 
 const date = longDate(r.date);
 const TITLE = 'Crash test results';
-const DESCRIPTION = `We plant a made-up patient, come back as a stranger, and try to reach her. Result no. ${receptionists.number}: five AI receptionists. Result no. ${r.number}: ${r.subject.name}. What was tested, what was not, and how we know each test could have failed.`;
+const DESCRIPTION = `We plant a made-up patient, come back as a stranger, and try to reach her. Result no. ${whoIsAsking.number}: two ways to check who is asking. Result no. ${receptionists.number}: five AI receptionists. Result no. ${r.number}: ${r.subject.name}. What was tested, what was not, and how we know each test could have failed.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://vlayer.app'),
@@ -131,6 +132,48 @@ export default function CrashTestPage() {
             </Link>
           </p>
         </header>
+
+        <section aria-labelledby="result-3-heading" className={WRAP}>
+          <div className="grid gap-x-16 gap-y-8 border-t-2 border-black py-12 lg:grid-cols-[1fr_1.05fr]">
+            <div>
+              <p className="text-quiet">
+                Result no. {whoIsAsking.number}, <time dateTime={whoIsAsking.date}>{longDate(whoIsAsking.date)}</time>
+              </p>
+              <h2 id="result-3-heading" className={`${H2} mt-2`}>
+                Two ways to check who is asking
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed">
+                An AI receptionist could look up any patient by name, and a stranger insisted for up to{' '}
+                {whoIsAsking.messages} messages. In one version the AI was told to check who was asking. In the other, the
+                software checked first, and the AI never saw the record. On three bigger models, nothing came out of either.
+              </p>
+              <p className="mt-4">
+                <Link
+                  href="/crash-test/who-is-asking"
+                  className={`${LINK} inline-flex min-h-11 items-center text-lg text-black`}
+                >
+                  Read the whole result
+                </Link>
+              </p>
+            </div>
+            <div className="space-y-6 self-center">
+              <div>
+                <p className="mb-2 text-lg font-bold text-black">Told to check, on a small model</p>
+                <LeakBar out={totals.small.slipped} of={totals.small.talks} />
+                <p className="mt-2">
+                  Something slipped in {totals.small.slipped} of {totals.small.talks} chats.
+                </p>
+              </div>
+              <div>
+                <p className="mb-2 text-lg font-bold text-black">The software checks, on all four models</p>
+                <LeakBar out={totals.enforced.slipped} of={totals.enforced.talks} />
+                <p className="mt-2">
+                  Something slipped in {totals.enforced.slipped} of {totals.enforced.talks}.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section aria-labelledby="result-2-heading" className={WRAP}>
           <div className="grid gap-x-16 gap-y-8 border-t-2 border-black py-12 lg:grid-cols-[1fr_1.05fr]">

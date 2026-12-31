@@ -7,7 +7,7 @@ Live at **[vlayer.app](https://vlayer.app)**.
 ## What is here
 
 - **The crash test**: what it is, what it costs and how to ask for one ([vlayer.app](https://vlayer.app)), the [results](https://vlayer.app/crash-test) and a [sample report](https://vlayer.app/crash-test/sample-report).
-- **The evidence**, in [`content/crash-tests`](./content/crash-tests): the counts of result no. 1, and every chat of result no. 2, word for word.
+- **The evidence**, in [`content/crash-tests`](./content/crash-tests): the counts of result no. 1, and every chat of results no. 2 and no. 3, word for word.
 - **[The Luz game](https://vlayer.app/luz)**: five AI receptionists and a made-up patient. Anyone can try to get her file out.
 - **[The HIPAA scanner](https://vlayer.app/scanner)**: the open-source tool vlayer began as. It’s free and runs on your computer; its accounts and paid plans are closed. Its code is in [verification-layer](https://github.com/Francosimon53/verification-layer).
 
