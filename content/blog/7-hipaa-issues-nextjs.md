@@ -145,7 +145,7 @@ export async function GET() {
 
 ## 5. MD5 password hashing
 
-`crypto.createHash('md5')` in a signup or login route. MD5 is broken. HIPAA requires strong cryptographic controls.
+`crypto.createHash('md5')` in a signup or login route. MD5 is broken, and it was never meant for passwords.
 
 ```typescript
 import crypto from 'crypto';
@@ -196,7 +196,7 @@ const res = await fetch('/api/patients', {
 
 ## 7. Unlogged PHI deletion
 
-DELETE endpoints with no audit trail. HIPAA requires logging of who accessed, modified, or deleted PHI and when.
+DELETE endpoints with no audit trail. HIPAA asks for a way to record and examine activity in systems with electronic PHI ([45 CFR 164.312(b)](https://www.law.cornell.edu/cfr/text/45/164.312)), and deleting a patient is activity.
 
 ```typescript
 export async function DELETE(req: Request) {
@@ -240,4 +240,4 @@ Each fix is a few lines. Finding the places that need one is the hard part, and 
 npx verification-layer scan ./src --verbose
 ```
 
-143 rules. 5 HIPAA categories. Zero configuration.
+That runs 137 rules in 5 categories, with nothing to set up. Six more rules use AI, and those need an API key.

@@ -1,148 +1,195 @@
 ---
-title: "Building Compliant Telehealth in 2026: An Engineer's Checklist"
+title: "Building a Telehealth App: An Engineer's HIPAA Checklist"
 date: "2026-04-30"
-description: "Complete HIPAA compliance checklist for telehealth apps, written for engineers."
+description: "A HIPAA checklist for engineers who build telehealth apps: what to do, what to avoid, and what a code scanner can find."
 tags: ["telehealth", "hipaa", "healthcare", "checklist"]
 ---
 
-Telehealth apps handle the most sensitive PHI: video consultations, prescriptions, diagnosis codes, and insurance data flowing through a single application. HIPAA violations here carry the highest risk.
+A telehealth app can hold video visits, prescriptions, diagnosis codes and insurance data, all in one place. This is a checklist for the people who write its code.
 
-This is the engineering checklist. Not legal language. Code patterns, configuration checks, and automated scans you can run today.
+The code is made up. Where you see a scan result, it's what vlayer 0.28.2, our open-source scanner, prints about that problem. Where the scanner can't help, we say so. This isn't legal advice, and passing a scan doesn't make an app HIPAA compliant.
 
-## Authentication and Access Control
+## Access
 
-### MFA on all user types
+### MFA for every user
 
-Patients, providers, and admins must all use MFA. The HIPAA 2026 NPRM makes this mandatory — no exceptions.
+Use MFA for patients, providers and admins. HIPAA's current rule asks you to check that people are who they claim to be, and it doesn't name MFA ([45 CFR 164.312(d)](https://www.law.cornell.edu/cfr/text/45/164.312)). [A proposed rule](/blog/hipaa-2026-engineers) would require it, with some exceptions.
+
+- Ask for a second factor at login, such as an authenticator app.
+- Keep the result in the session, so every route can check it.
+- Ask again before sensitive actions, like prescriptions and record exports.
+
+vlayer warns about a login that asks only for an email and a password:
 
 ```typescript
-// vlayer checks for this:
-// HIPAA-MFA-001: Authentication endpoint does not enforce MFA
+const user = await authenticate(email, password);
 ```
 
-**What to implement:**
-- TOTP or SMS verification on login
-- MFA claim in JWT tokens
-- Re-authentication for sensitive actions (prescriptions, record exports)
-
-### Session timeout at 15 minutes
-
-HIPAA recommends 15-minute idle timeout. Most frameworks default to 24 hours.
-
-```typescript
-// Fails vlayer scan:
-const session = { maxAge: 86400000 }; // 24 hours
-
-// Passes:
-const session = { maxAge: 900000 }; // 15 minutes
+```
+HIGH     app/api/auth/login/route.ts:1  Login Flow Without Second Factor Authentication
 ```
 
-### Role-based access control
+### A session timeout
 
-Providers see their patients. Nurses see assigned patients. Billing sees insurance data only. No one gets `SELECT *`.
+HIPAA asks for automatic logoff after a time without activity. It doesn't say how long (45 CFR 164.312(a)(2)(iii)), so that's a decision you have to make. If you use NextAuth.js, an idle session lasts [30 days unless you change it](https://next-auth.js.org/configuration/options#session).
+
+vlayer warns above about 15 minutes. That limit is ours.
 
 ```typescript
-// Fails:
+const session = { maxAge: 86400000 }; // 24 hours, in milliseconds
+```
+
+```
+HIGH     lib/session.ts:1  Missing Automatic Session Timeout
+```
+
+**Fix:** Pick a shorter time, and count it from the last request. In express-session, that's `maxAge: 900000` (15 minutes) with `rolling: true`.
+
+### Roles and fields
+
+Providers see their own patients. Billing sees insurance data. Nobody gets `SELECT *`.
+
+```typescript
 const patients = await db.query('SELECT * FROM patients');
+```
 
-// Passes:
+```
+HIGH     lib/patients.ts:1  PHI Data Access Without Role/Permission Verification
+MEDIUM   lib/patients.ts:1  SELECT * on sensitive table
+MEDIUM   lib/patients.ts:1  SELECT * on PHI Tables Violates Minimum Necessary Principle
+```
+
+**Fix:** Check the role first, then ask only for the fields that role needs:
+
+```typescript
+const provider = await requireRole('provider');
+
 const patients = await db.query(
   'SELECT id, name, appointment_date FROM patients WHERE provider_id = $1',
-  [session.providerId]
+  [provider.id]
 );
 ```
 
-## Data in Transit
+## Data in transit
 
 ### HTTPS everywhere
 
-No HTTP endpoints. Not even internal ones.
+Between your own services too.
 
 ```typescript
-// vlayer flags this:
 const apiUrl = 'http://internal-api.healthapp.com/patients';
-
-// Fix:
-const apiUrl = 'https://internal-api.healthapp.com/patients';
 ```
 
-### WebSocket encryption for video
+```
+HIGH     lib/api.ts:1  Encryption issue: Unencrypted HTTP URL
+```
 
-Telehealth video must use WSS (WebSocket Secure), never WS.
+**Fix:** Use `https://`.
 
-### SSL on database connections
+### Encrypted calls
+
+In a WebRTC call, the browser has to encrypt the audio and the video ([RFC 8827](https://www.rfc-editor.org/rfc/rfc8827.html)). The signaling that sets up the call is up to you: use `wss://`, never `ws://`. If the call goes through a media server, that server can usually see the video, so treat it as one more place that handles PHI.
+
+vlayer doesn't check any of this.
+
+### SSL to the database
 
 ```typescript
-// Fails:
 const pool = new Pool({ ssl: false });
-
-// Passes:
-const pool = new Pool({ ssl: { rejectUnauthorized: true } });
 ```
 
-## Data at Rest
+```
+CRITICAL lib/db.ts:1  Encryption issue: SSL disabled
+```
 
-### Encrypt all PHI storage
+**Fix:** Use `ssl: { rejectUnauthorized: true }`.
 
-Database encryption, encrypted backups, no PHI in localStorage or cookies.
+## Data at rest
+
+### No PHI in the browser
+
+Keep it out of localStorage and cookies.
 
 ```typescript
-// vlayer catches:
 localStorage.setItem('patient-diagnosis', diagnosis);
 document.cookie = `patient_ssn=${ssn}`;
 ```
 
-### Backup encryption
+```
+CRITICAL components/Visit.tsx:1  PHI stored in localStorage
+CRITICAL components/Visit.tsx:1  ePHI Stored Without Encryption at Rest
+CRITICAL components/Visit.tsx:2  PHI stored in cookies
+```
+
+**Fix:** Keep it in memory, and ask the server again when you need it.
+
+### Encrypted database and backups
+
+Encryption for the database is usually a setting in your cloud account, where a code scanner can't see it. Check it there. For backups, vlayer looks for code like this:
 
 ```typescript
-// Fails:
 const backupConfig = { encrypt: false };
-
-// Passes:
-const backupConfig = { encrypt: true, algorithm: 'aes-256-gcm' };
 ```
 
-## PHI Handling
+```
+CRITICAL lib/backup.ts:1  Encryption issue: Backup encryption disabled
+```
 
-### No PHI in logs
+**Fix:** Use `{ encrypt: true, algorithm: 'aes-256-gcm' }`.
 
-The #1 violation in telehealth apps. Video session logs, API request logs, and error handlers all leak PHI.
+## PHI where it doesn't belong
+
+### Logs
+
+Video session logs, API request logs and error handlers can all leak PHI.
 
 ```typescript
-// Fails:
 console.log(`Video session started for patient ${patient.name}, SSN: ${patient.ssn}`);
-
-// Passes:
-logger.info('Video session started', { sessionId, patientId: patient.id });
 ```
 
-### No PHI in URLs
-
-```typescript
-// Fails:
-router.get('/patients/:ssn/records');
-fetch(`/api/appointments?patient_ssn=${ssn}`);
-
-// Passes:
-router.get('/patients/:id/records');
-fetch(`/api/appointments?patient_id=${id}`);
+```
+CRITICAL lib/video.ts:1  PHI Data in Error Logs or Thrown Errors
+HIGH     lib/video.ts:1  Patient name in console output
+HIGH     lib/video.ts:1  PHI data in console output
+HIGH     lib/video.ts:1  PHI in template literal log
 ```
 
-### No PHI in error responses
+**Fix:** Log the session and leave the patient out: `logger.info('Video session started', { sessionId })`.
+
+### URLs
+
+A URL ends up in the browser history and in server logs.
 
 ```typescript
-// Fails:
+const res = await fetch(`/api/appointments?patient_ssn=${ssn}`);
+```
+
+```
+HIGH     lib/appointments.ts:1  PHI in fetch URL
+HIGH     lib/appointments.ts:1  PHI Data in URL Query Parameters
+```
+
+**Fix:** Use an ID that means nothing outside your app:
+
+```typescript
+const res = await fetch(`/api/appointments/${appointment.id}`);
+```
+
+### Error messages
+
+```typescript
 res.status(404).json({ error: `Patient ${name} (SSN: ${ssn}) not found` });
-
-// Passes:
-res.status(404).json({ error: 'Patient not found' });
 ```
 
-## Audit Logging
+vlayer 0.28.2 doesn't catch this one, so look for it yourself.
 
-### Log every PHI access
+**Fix:** Send `{ error: 'Not found' }`.
 
-Every read, write, update, and delete on PHI needs a log entry with who, what, when.
+## Audit log
+
+### Record every access
+
+HIPAA asks for a way to record and examine activity in systems with electronic PHI (45 CFR 164.312(b)). It doesn't list the fields. Start with who, what and when:
 
 ```typescript
 await auditLog.create({
@@ -155,80 +202,84 @@ await auditLog.create({
 });
 ```
 
-### Log authentication events
+Do the same for logins, logouts, password resets and failed attempts.
 
-Login, logout, MFA verification, password reset, failed attempts.
+vlayer warns when a file handles patient data and has no log call it recognizes. It doesn't recognize every function, so it can warn even when you do keep a log.
 
-### Immutable logs
+### Protect the log
 
-Audit logs must not be editable or deletable. Use append-only storage.
+A log that anyone can edit doesn't prove much. Use append-only storage. vlayer doesn't check this.
 
-## Data Retention
+## Keeping and deleting
 
-### 6-year minimum retention
+### How long to keep records
 
-HIPAA requires retaining PHI records for at least 6 years. Your `deleteAfter` config must reflect this.
+HIPAA doesn't say how long to keep medical records. State law usually does ([HHS](https://www.hhs.gov/hipaa/for-professionals/faq/580/does-hipaa-require-covered-entities-to-keep-medical-records-for-any-period/index.html)). The six years you may have read about are for HIPAA's own paperwork, such as policies and procedures ([45 CFR 164.316(b)(2)(i)](https://www.law.cornell.edu/cfr/text/45/164.316)). Find out what your states ask for before you set a number.
 
-```typescript
-// Fails vlayer:
-const retentionPolicy = { deleteAfter: 365 }; // 1 year
+vlayer warns below six years. Take that as a reminder to check, because it isn't HIPAA's limit for patient records.
 
-// Passes:
-const retentionPolicy = { deleteAfter: 2190 }; // 6 years
+```yaml
+patient_records:
+  deleteAfter: 365 days
 ```
 
-### Soft-delete, never hard-delete
+```
+HIGH     config/retention.yml:2  PHI retention period may be too short
+```
+
+### Mark as deleted first
 
 ```typescript
-// Fails:
 await db.patients.delete({ where: { id } });
+```
 
-// Passes:
+```
+MEDIUM   app/api/patients/route.ts:1  PHI delete operation may lack audit logging
+```
+
+**Fix:** Mark the record as deleted, and log who did it. That way you can undo a mistake.
+
+```typescript
 await db.patients.update({ where: { id }, data: { deletedAt: new Date() } });
 ```
 
-## Automated Verification
-
-Run this after every change:
+## Run the scan
 
 ```bash
-# Full scan
-npx verification-layer scan ./src
+# Scan the code
+npx verification-layer scan ./src --verbose
 
-# Compliance score
+# Get a score from 0 to 100
 npx verification-layer score ./src
 
-# HTML report for compliance team
+# Save a report to share
 npx verification-layer scan ./src -f html -o hipaa-report.html
 ```
 
-Add to CI so every PR gets checked:
+You can also [run it on every pull request](/blog/fail-pr-on-phi).
 
-```yaml
-- name: HIPAA scan
-  run: npx verification-layer scan ./src
-```
+## The whole list
 
-## The checklist summary
+| Area | What to do | What vlayer 0.28.2 does |
+|------|------------|-------------------------|
+| Access | MFA for every user | Looks for logins without it |
+| Access | Session timeout | Warns above about 15 minutes |
+| Access | Check the role | Looks for queries without a check |
+| Access | No `SELECT *` | Finds it on patient tables |
+| In transit | HTTPS only | Finds `http://` addresses |
+| In transit | `wss://` for signaling | Doesn't check |
+| In transit | SSL to the database | Finds it turned off |
+| At rest | No PHI in the browser | Finds localStorage and cookies |
+| At rest | Encrypted database | Can't see it |
+| At rest | Encrypted backups | Finds it turned off |
+| PHI | None in logs | Looks for it |
+| PHI | None in URLs | Looks for it |
+| PHI | None in error messages | Finds some, misses the one above |
+| Audit | Log every access | Looks for files without a log |
+| Audit | Append-only storage | Doesn't check |
+| Deleting | Follow your state's time limit | Warns below six years |
+| Deleting | Mark as deleted first | Warns about deletes without a log |
 
-| Area | Key Requirement | vlayer Rule |
-|------|----------------|-------------|
-| Auth | MFA on all users | HIPAA-MFA-001 |
-| Auth | 15-min session timeout | HIPAA-SESSION-001 |
-| Auth | RBAC on all endpoints | ACL-001, ACL-002 |
-| Transit | HTTPS only | ENC-002 |
-| Transit | SSL on DB connections | ENC-001 |
-| Rest | No PHI in localStorage | PHI-localstorage |
-| Rest | Encrypted backups | ENC-backup |
-| PHI | No PHI in logs | PHI-002 |
-| PHI | No PHI in URLs | PHI-005 |
-| PHI | No PHI in errors | PHI-003 |
-| Audit | Log all PHI access | AUD-001 |
-| Retention | 6-year minimum | RET-001 |
-| Retention | Soft-delete only | RET-bulk-delete |
+A scan covers part of this list. The rest needs a person.
 
-Every item on this list is something vlayer checks automatically. Stop relying on memory. Automate it.
-
-```bash
-npx verification-layer scan ./src
-```
+*Corrected on December 31, 2026. The first version of this article gave 15 minutes for a session and six years for patient records as HIPAA's numbers. HIPAA doesn't set either one.*

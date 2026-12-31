@@ -90,7 +90,7 @@ Here are five problems that are easy to miss when you read a diff, and why:
 | `console.log` with PHI | Looks like debug code, reviewer assumes it'll be removed |
 | PHI in error messages | Buried in catch blocks reviewers skim |
 | `localStorage.setItem` with patient data | Looks like caching, not a security issue |
-| MD5/SHA1 for hashing | Reviewer doesn't know which algorithms are HIPAA-compliant |
+| MD5/SHA1 for passwords | It works, and the reviewer may not know it's weak |
 | Missing audit logging on DELETE | Reviewer checks logic, not compliance requirements |
 
 Machines don't get tired. Machines don't skim. They also miss things, so add the scan and keep the review.
