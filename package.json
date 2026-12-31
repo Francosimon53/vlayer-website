@@ -35,7 +35,7 @@
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "verification-layer": "^0.27.0",
+    "verification-layer": "^0.28.3",
     "vitest": "^4.1.12"
   }
 }
