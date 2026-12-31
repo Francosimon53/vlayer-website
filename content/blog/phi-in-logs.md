@@ -1,13 +1,13 @@
 ---
-title: "PHI in Logs: 5 Patterns Your Code Review Misses"
+title: "PHI in Logs: 5 Patterns a Code Review Can Miss"
 date: "2026-04-14"
-description: "5 ways PHI leaks into production logs without anyone noticing during code review."
+description: "5 ways PHI can end up in production logs without anyone noticing in code review."
 tags: ["security", "logging", "hipaa", "healthcare"]
 ---
 
-Production logs are the most common place PHI leaks in healthcare apps. Developers add logging during development. Reviewers approve it. The PHI sits in CloudWatch or Datadog for months before anyone notices.
+Logs are an easy place to leak PHI. A developer adds one while debugging, a reviewer approves it, and the patient's data stays in CloudWatch or Datadog until someone thinks to look.
 
-Here are 5 patterns vlayer detects that human reviewers consistently miss.
+Here are 5 patterns that are easy to miss in review. The code is made up. Under each one is what vlayer 0.28.2, our open-source scanner, prints about it.
 
 ## 1. Direct console.log with patient data
 
@@ -24,10 +24,9 @@ async function getPatient(id: string) {
 vlayer output:
 
 ```
-CRITICAL  phi-console-log
-  PHI detected in console.log statement (ssn, patient)
-  File: lib/patients.ts:3
-  HIPAA: §164.312(a)(1)
+CRITICAL lib/patients.ts:3  PHI Data in Error Logs or Thrown Errors
+HIGH     lib/patients.ts:3  Patient name in console output
+HIGH     lib/patients.ts:3  PHI data in console output
 ```
 
 **Fix:** Delete the log. If you need observability, log the patient ID only:
@@ -42,27 +41,27 @@ This one is sneaky. The developer doesn't log individual fields — they stringi
 
 ```typescript
 export async function POST(req: Request) {
-  const body = await req.json();
-  console.log('Incoming request:', JSON.stringify(body));
-  // body contains { name, ssn, dob, diagnosis }
-  await createPatient(body);
+  const patient = await req.json(); // { name, ssn, dob, diagnosis }
+  console.log(JSON.stringify(patient));
+  await createPatient(patient);
 }
 ```
 
 vlayer output:
 
 ```
-CRITICAL  phi-json-stringify-log
-  PHI object serialized to console.log
-  File: app/api/patients/route.ts:3
+CRITICAL app/api/patients/route.ts:3  PHI Data in Error Logs or Thrown Errors
+HIGH     app/api/patients/route.ts:3  Patient object serialized to console
 ```
+
+vlayer goes by the word `patient` here. Call the variable `body` and it says nothing, so a reviewer still has to look for this one.
 
 **Fix:** Log only non-PHI metadata:
 
 ```typescript
 logger.info('Patient create request', {
   requestId: crypto.randomUUID(),
-  fieldCount: Object.keys(body).length,
+  fieldCount: Object.keys(patient).length,
 });
 ```
 
@@ -77,9 +76,10 @@ console.log(`Processing appointment for patient ${patient.name}, diagnosis: ${pa
 vlayer output:
 
 ```
-CRITICAL  phi-template-log
-  PHI detected in template literal log (patient, diagnosis)
-  File: lib/appointments.ts:15
+CRITICAL lib/appointments.ts:1  PHI Data in Error Logs or Thrown Errors
+HIGH     lib/appointments.ts:1  Patient name in console output
+HIGH     lib/appointments.ts:1  PHI data in console output
+HIGH     lib/appointments.ts:1  PHI in template literal log
 ```
 
 **Fix:** Same pattern — log IDs, not PHI:
@@ -97,20 +97,14 @@ try {
   await updatePatient(patientId, data);
 } catch (err) {
   console.error('Failed to update patient:', err.message, data);
-  // data = { ssn: '123-45-6789', diagnosis: 'J45.20', ... }
+  // data has the patient's SSN and diagnosis
 }
 ```
 
 vlayer output:
 
 ```
-CRITICAL  phi-console-log
-  PHI detected in console.error statement
-  File: lib/patients.ts:5
-
-CRITICAL  ssn-hardcoded
-  Potential SSN detected in error context
-  File: lib/patients.ts:5
+CRITICAL lib/patients.ts:4  PHI Data in Error Logs or Thrown Errors
 ```
 
 **Fix:** Log the error without the data payload:
@@ -135,22 +129,20 @@ Even when teams switch to a proper logger, they often log full objects without a
 import { logger } from './logger';
 
 logger.info('Patient record accessed', patient);
-// Logs: { name: 'Jane Doe', ssn: '123-45-6789', dob: '1985-03-15', ... }
+// The log now has her name, SSN and date of birth
 ```
 
 vlayer output:
 
 ```
-HIGH  phi-logger-unredacted
-  Logger called with patient object without redaction
-  File: routes/patients.ts:3
-  HIPAA: §164.312(b) — Audit Controls
+CRITICAL routes/patients.ts:3  PHI Data in Error Logs or Thrown Errors
+HIGH     routes/patients.ts:3  PHI logged without redaction
 ```
 
 **Fix:** Create a redaction middleware in your logger:
 
 ```typescript
-const redactedFields = ['ssn', 'dob', 'diagnosis', 'medications'];
+const redactedFields = ['name', 'ssn', 'dob', 'diagnosis', 'medications'];
 
 function redact(obj: Record<string, any>) {
   const clean = { ...obj };
@@ -161,17 +153,17 @@ function redact(obj: Record<string, any>) {
 }
 
 logger.info('Patient record accessed', redact(patient));
-// Logs: { name: 'Jane Doe', ssn: '[REDACTED]', dob: '[REDACTED]', ... }
+// Logs: { name: '[REDACTED]', ssn: '[REDACTED]', dob: '[REDACTED]', ... }
 ```
 
 ## The pattern
 
-All 5 share the same root cause: logging code gets less scrutiny in code review than business logic. Reviewers check "does the feature work?" not "does the log contain PHI?"
+All 5 can slip through the same way: the reviewer asks "does the feature work?" and nobody asks "what does the log contain?"
 
-vlayer checks every line, every time, in under 10 seconds:
+vlayer asks the second question on every run:
 
 ```bash
-npx verification-layer scan ./src
+npx verification-layer scan ./src --verbose
 ```
 
-143 rules. Zero PHI in your logs.
+It has 143 rules and it still misses things, like the `body` above. Run it, and keep reviewing.

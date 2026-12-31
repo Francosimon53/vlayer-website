@@ -5,32 +5,25 @@ description: "Step-by-step guide to adding HIPAA scanning to a Supabase + Vercel
 tags: ["supabase", "vercel", "hipaa", "ci"]
 ---
 
-Supabase + Vercel + Next.js is the most popular stack for healthcare startups building fast. It's also the stack where we see the most HIPAA violations — not because the tools are insecure, but because developers skip the compliance layer.
+Supabase, Vercel and Next.js let a small team ship a health app fast. The tools can be set up securely, and the code you write on top can still log a patient's name or send the wrong key to the browser. That code is what vlayer reads.
 
-Here's how to add vlayer scanning to this exact stack in 10 minutes.
+Here's how to add vlayer to this stack in five steps.
 
-## The common violations in this stack
+## What to look for in this stack
 
-Before we set up CI, here's what vlayer typically finds in a Supabase + Vercel app:
+Before we set up CI, here's what the scan looks like. We wrote a small app with four mistakes in it:
 
 ```bash
-npx verification-layer scan ./src
+npx verification-layer scan ./src --verbose
 ```
 
+vlayer 0.28.2 prints these four, among others:
+
 ```
-CRITICAL  CRED-003  NEXT_PUBLIC_SERVICE_ROLE_KEY exposed to client
-  File: lib/supabase.ts:3
-
-CRITICAL  phi-localstorage  PHI stored in localStorage
-  File: components/PatientList.tsx:12
-
-HIGH  encryption-weak-http  Unencrypted HTTP URL
-  File: lib/api.ts:5
-
-MEDIUM  audit-unlogged-delete  PHI delete without audit logging
-  File: app/api/patients/route.ts:28
-
-Compliance Score: 42/100 (F)
+CRITICAL lib/supabase.ts:5  Secrets Exposed to Client via NEXT_PUBLIC_ Prefix
+CRITICAL components/PatientList.tsx:13  PHI stored in localStorage
+HIGH     lib/api.ts:1  Encryption issue: Unencrypted HTTP URL
+MEDIUM   app/api/patients/route.ts:10  PHI delete operation may lack audit logging
 ```
 
 Let's fix the pipeline first, then the code.
@@ -71,7 +64,7 @@ jobs:
 
 ## Step 2: Fix the Supabase client pattern
 
-The #1 violation in Supabase apps: using the service role key in client-side code.
+Look for this one first: the service role key in client-side code. That key skips Row Level Security, so whoever finds it in the browser can read every table.
 
 ```typescript
 // WRONG: service role key in NEXT_PUBLIC_ variable
@@ -84,10 +77,7 @@ const supabase = createClient(
 vlayer catches this:
 
 ```
-CRITICAL  CRED-003
-  Sensitive value exposed via NEXT_PUBLIC_ environment variable
-  Pattern: NEXT_PUBLIC_.*SERVICE_ROLE
-  File: lib/supabase.ts:3
+CRITICAL lib/supabase.ts:4  Secrets Exposed to Client via NEXT_PUBLIC_ Prefix
 ```
 
 **Fix:** Two clients — anon for the browser, service role for the server:
@@ -101,16 +91,15 @@ export const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-// lib/supabase-server.ts (server components, API routes)
-import { createServerClient } from '@supabase/ssr';
+// lib/supabase-admin.ts (server only)
+import 'server-only';
+import { createClient } from '@supabase/supabase-js';
 
-export function createServer(cookieStore) {
-  return createServerClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!, // no NEXT_PUBLIC_ prefix
-    { cookies: { getAll: () => cookieStore.getAll() } }
-  );
-}
+export const supabaseAdmin = createClient(
+  process.env.SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!, // no NEXT_PUBLIC_ prefix
+  { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
+);
 ```
 
 ## Step 3: Enable RLS and stop using SELECT *
@@ -125,9 +114,9 @@ const { data } = await supabase.from('patients').select('*');
 vlayer output:
 
 ```
-MEDIUM  select-star
-  SELECT * on sensitive table retrieves more data than necessary
-  File: app/api/patients/route.ts:5
+HIGH     app/api/patients/route.ts:2  PHI Data Access Without Role/Permission Verification
+MEDIUM   app/api/patients/route.ts:2  PHI read operation may lack audit logging
+MEDIUM   app/api/patients/route.ts:2  SELECT * on PHI Tables Violates Minimum Necessary Principle
 ```
 
 **Fix:** Select only the fields you need:
@@ -171,19 +160,17 @@ async function auditLog(userId: string, action: string, resource: string, resour
 
 ## Step 5: Verify the fix
 
-Run the scan again:
+Run the scan again. With the four mistakes fixed, our small app has no critical findings, so the PR passes. These stay in the report:
+
+```
+HIGH     project-level:1  Missing Vulnerability Scanning Configuration
+MEDIUM   app/api/patients/route.ts:9  PHI read operation may lack audit logging
+MEDIUM   app/api/patients/route.ts:20  PHI delete operation may lack audit logging
+MEDIUM   app/api/patients/route.ts:20  Data deletion without apparent logging
+```
+
+The first one asks for a tool like Dependabot. The other three are there because the scanner can't tell that `auditLog` already covers those lines. That's for a person to check. From here on, every PR gets scanned.
 
 ```bash
-npx verification-layer scan ./src
-```
-
-```
-Compliance Score: 94/100 (A)
-0 critical, 0 high, 2 medium findings
-```
-
-The CI pipeline will pass. Every future PR gets scanned automatically. Ship it.
-
-```bash
-npx verification-layer scan ./src
+npx verification-layer scan ./src --verbose
 ```

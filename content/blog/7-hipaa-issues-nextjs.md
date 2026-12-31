@@ -1,17 +1,17 @@
 ---
-title: "7 HIPAA Issues We Keep Finding in Next.js Health Apps"
+title: "7 HIPAA Issues to Look For in a Next.js Health App"
 date: "2026-04-07"
-description: "The 7 most common HIPAA violations in Next.js health apps, with code examples and fixes."
+description: "Seven HIPAA problems to look for in a Next.js health app, with a code example and a fix for each."
 tags: ["hipaa", "nextjs", "healthcare", "security"]
 ---
 
-We scan hundreds of healthcare codebases every month. Next.js is the most popular framework in our user base, and the same 7 violations show up again and again.
+These are seven ways a Next.js app can expose patient data. Each one is a few lines of ordinary code, the kind that gets approved because it works.
 
-Here they are, with real code, real vlayer output, and real fixes.
+The code is made up. Under each example is what vlayer 0.28.2, our open-source scanner, prints about that problem, and how to fix it.
 
 ## 1. PHI in console.log
 
-The most common violation. Developers log patient data during debugging and forget to remove it.
+A developer logs patient data while debugging and forgets to take it out.
 
 ```typescript
 // app/api/patients/route.ts
@@ -25,10 +25,10 @@ export async function GET(req: Request) {
 vlayer output:
 
 ```
-CRITICAL  phi-console-log
-  PHI detected in console.log statement
-  File: app/api/patients/route.ts:4
-  HIPAA: §164.312(a)(1) — Access Control
+CRITICAL app/api/patients/route.ts:4  PHI Data in Error Logs or Thrown Errors
+HIGH     app/api/patients/route.ts:4  Patient name in console output
+HIGH     app/api/patients/route.ts:4  PHI data in console output
+HIGH     app/api/patients/route.ts:4  PHI in template literal log
 ```
 
 **Fix:** Remove the log, or use a structured logger with PHI redaction:
@@ -52,19 +52,19 @@ Client components caching patient data in the browser. localStorage has no encry
 'use client';
 
 useEffect(() => {
-  const data = await fetch('/api/patients');
-  const patients = await data.json();
-  localStorage.setItem('patient-medical-records', JSON.stringify(patients));
+  fetch('/api/patients')
+    .then(r => r.json())
+    .then(patients => {
+      localStorage.setItem('patient-medical-records', JSON.stringify(patients));
+    });
 }, []);
 ```
 
 vlayer output:
 
 ```
-CRITICAL  phi-localstorage
-  PHI stored in localStorage without encryption
-  File: components/PatientSearch.tsx:6
-  HIPAA: §164.312(a)(2)(iv) — Encryption
+CRITICAL components/PatientSearch.tsx:8  PHI stored in localStorage
+CRITICAL components/PatientSearch.tsx:8  ePHI Stored Without Encryption at Rest
 ```
 
 **Fix:** Use server-side session storage or encrypted in-memory state. Never persist PHI client-side.
@@ -92,10 +92,7 @@ const supabase = createClient(
 vlayer output:
 
 ```
-CRITICAL  CRED-003
-  Sensitive value exposed via NEXT_PUBLIC_ environment variable
-  File: lib/supabase.ts:3
-  HIPAA: §164.312(a)(2)(i) — Access Control
+CRITICAL lib/supabase.ts:4  Secrets Exposed to Client via NEXT_PUBLIC_ Prefix
 ```
 
 **Fix:** Use the anon key client-side. Service role key goes in server-only code:
@@ -121,18 +118,15 @@ Next.js API routes are public by default. No middleware, no token check, nothing
 ```typescript
 // app/api/patients/route.ts
 export async function GET() {
-  const patients = await db.patients.findMany();
-  return Response.json(patients); // anyone can call this
+  const { rows } = await pool.query('SELECT id, name, diagnosis FROM patients');
+  return Response.json(rows); // anyone can call this
 }
 ```
 
 vlayer output:
 
 ```
-HIGH  no-auth-middleware
-  PHI endpoint has no authentication check
-  File: app/api/patients/route.ts:2
-  HIPAA: §164.312(d) — Person or Entity Authentication
+HIGH     app/api/patients/route.ts:3  PHI Data Access Without Role/Permission Verification
 ```
 
 **Fix:** Check auth in every route handler that touches PHI:
@@ -140,12 +134,12 @@ HIGH  no-auth-middleware
 ```typescript
 import { auth } from '@/lib/auth';
 
-export async function GET(req: Request) {
+export async function GET() {
   const session = await auth();
   if (!session) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const patients = await db.patients.findMany();
-  return Response.json(patients);
+  const { rows } = await pool.query('SELECT id, name, diagnosis FROM patients');
+  return Response.json(rows);
 }
 ```
 
@@ -162,10 +156,7 @@ const hashedPassword = crypto.createHash('md5').update(password).digest('hex');
 vlayer output:
 
 ```
-HIGH  encryption-weak-md5
-  MD5 hash function is not suitable for protecting PHI
-  File: app/api/auth/signup/route.ts:5
-  HIPAA: §164.312(a)(2)(iv) — Encryption and Decryption
+CRITICAL app/api/auth/signup/route.ts:3  Weak Password Hashing Algorithm Detected
 ```
 
 **Fix:** Use bcrypt or argon2:
@@ -188,10 +179,10 @@ const res = await fetch(`/api/patients?ssn=${patient.ssn}&dob=${patient.dob}`);
 vlayer output:
 
 ```
-CRITICAL  phi-query-param
-  PHI in URL query parameter
-  File: components/PatientLookup.tsx:8
-  HIPAA: §164.312(e)(2)(ii) — Transmission Security
+CRITICAL components/PatientLookup.tsx:2  PHI in URL query parameter
+CRITICAL components/PatientLookup.tsx:2  PHI interpolated into URL
+HIGH     components/PatientLookup.tsx:2  PHI in fetch URL
+HIGH     components/PatientLookup.tsx:2  PHI Data in URL Query Parameters
 ```
 
 **Fix:** Use POST with a request body, or lookup by non-PHI identifier:
@@ -218,10 +209,7 @@ export async function DELETE(req: Request) {
 vlayer output:
 
 ```
-MEDIUM  audit-unlogged-delete
-  PHI delete operation may lack audit logging
-  File: app/api/patients/route.ts:3
-  HIPAA: §164.312(b) — Audit Controls
+MEDIUM   app/api/patients/route.ts:3  PHI delete operation may lack audit logging
 ```
 
 **Fix:** Log every PHI operation with who, what, and when:
@@ -246,10 +234,10 @@ export async function DELETE(req: Request) {
 
 ## Scan your project now
 
-Every one of these issues takes under 5 minutes to fix. Finding them is the hard part — and that's what vlayer does.
+Each fix is a few lines. Finding the places that need one is the hard part, and that's what vlayer is for.
 
 ```bash
-npx verification-layer scan ./src
+npx verification-layer scan ./src --verbose
 ```
 
 143 rules. 5 HIPAA categories. Zero configuration.
