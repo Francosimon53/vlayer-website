@@ -43,7 +43,7 @@ export default function HowItWorks() {
             How it works
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Three steps, with nothing to set up.
+            Three steps, with nothing to set up. Your code stays on your computer. It only goes to an AI if you ask for it.
           </p>
         </div>
 
