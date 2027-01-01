@@ -2,7 +2,7 @@ const steps = [
   {
     step: '01',
     title: 'Install',
-    description: 'Install it globally with npm or run it directly with npx. No configuration required.',
+    description: 'Install it with npm, or run it with npx and install nothing.',
     code: 'npm install -g verification-layer',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -13,7 +13,7 @@ const steps = [
   {
     step: '02',
     title: 'Scan',
-    description: 'Point it at your project directory. It analyzes your codebase across all five HIPAA categories.',
+    description: 'Point it at your project folder. It lists what it finds, the most serious first.',
     code: 'verification-layer scan ./your-project',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -24,7 +24,7 @@ const steps = [
   {
     step: '03',
     title: 'Fix',
-    description: 'Review the detailed report with HIPAA references. Use auto-fix for common issues or follow remediation guidance.',
+    description: 'Go through the list. Each problem comes with a suggestion, and --fix can repair some of them for you.',
     code: 'verification-layer scan . --fix',
     icon: (
       <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -40,11 +40,10 @@ export default function HowItWorks() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            How It Works
+            How it works
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Get HIPAA compliance insights in three simple steps.
-            No complex setup or configuration required.
+            Three steps, with nothing to set up.
           </p>
         </div>
 

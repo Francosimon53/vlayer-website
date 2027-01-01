@@ -2,6 +2,13 @@
 
 import { useEffect, useState } from 'react';
 
+/** What version 0.28.3 prints for a small example with these three problems in it. */
+const FOUND = [
+  { severity: 'CRITICAL', title: 'PHI Data in Error Logs or Thrown Errors' },
+  { severity: 'CRITICAL', title: 'Encryption issue: SSL disabled' },
+  { severity: 'HIGH', title: 'PHI Data Access Without Role/Permission Verification' },
+];
+
 export default function Hero() {
   const [terminalText, setTerminalText] = useState('');
   const fullText = 'npx verification-layer scan .';
@@ -26,21 +33,20 @@ export default function Hero() {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-[#10B981]/10 text-[#047857] px-4 py-1.5 rounded-full text-sm font-medium mb-6">
             <span className="w-2 h-2 bg-[#10B981] rounded-full"></span>
-            Open Source HIPAA Compliance
+            Free, open-source HIPAA scanner
           </div>
 
           {/* Headline */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-            The HIPAA scan that gives your client&apos;s security review the{' '}
-            <span className="text-[#0066CC]">proof it&apos;s asking for.</span>
+            Find where your code{' '}
+            <span className="text-[#0066CC]">exposes patient data.</span>
           </h1>
 
           {/* Subheadline */}
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            It checks your TypeScript/JavaScript against 45 CFR §164.312 in CI — PHI in
-            logs, exposed keys, weak access control — and generates the §164.312 report a
-            hospital security review expects, with a SHA-256 hash. Open-source, deterministic,
-            reproducible: run the same scan, get the same answer.
+            It reads your code and looks for patient data in logs, passwords left in the
+            code and queries that don&apos;t check who is asking. For each problem, it gives
+            you the file, the line and the part of HIPAA it touches.
           </p>
 
           {/* CTA Buttons */}
@@ -86,17 +92,22 @@ export default function Hero() {
                 <span className="cursor-blink ml-0.5">|</span>
               </div>
               {terminalText === fullText && (
-                <div className="mt-4 text-sm">
-                  <p className="text-gray-400">Scanning project...</p>
-                  <p className="text-yellow-400 mt-2">Found 3 potential PHI exposures</p>
-                  <p className="text-red-400">Found 1 encryption vulnerability</p>
-                  <p className="text-green-400 mt-2">✓ Audit logging: Compliant</p>
-                  <p className="text-green-400">✓ Access controls: Compliant</p>
-                  <p className="text-[#0066CC] mt-3">Report generated: hipaa-report.html</p>
+                <div className="mt-4 text-sm text-gray-200">
+                  <p className="mb-3">Scan complete. Found 3 unique issues (3 total occurrences).</p>
+                  {FOUND.map(({ severity, title }) => (
+                    <p key={title} className="flex gap-3">
+                      <span className={`w-20 shrink-0 ${severity === 'CRITICAL' ? 'text-red-400' : 'text-yellow-400'}`}>
+                        {severity}
+                      </span>
+                      <span>{title}</span>
+                    </p>
+                  ))}
                 </div>
               )}
             </div>
           </div>
+
+          <p className="mt-4 text-sm text-gray-500">What it prints for a small example with three problems in it.</p>
 
           {/* Trust Indicators */}
           <div className="flex flex-wrap justify-center gap-8 mt-12 text-gray-500">

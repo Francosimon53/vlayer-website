@@ -1,7 +1,7 @@
 const features = [
   {
-    title: 'PHI Exposure Detection',
-    description: 'Automatically scan for Social Security numbers, medical record numbers, dates of birth, and other protected health information in your codebase.',
+    title: 'Patient data in the wrong place',
+    description: 'Social Security and medical record numbers in the code, and patient data in logs, URLs, cookies and localStorage.',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -10,8 +10,8 @@ const features = [
     color: 'bg-red-100 text-red-600',
   },
   {
-    title: 'Encryption Standards',
-    description: 'Identify legacy cryptographic algorithms and weak hashes, detect missing TLS configurations, and ensure data-at-rest encryption compliance.',
+    title: 'Weak encryption',
+    description: 'Old algorithms like MD5 and DES, connections with SSL turned off, http:// addresses and backups without encryption.',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -20,8 +20,8 @@ const features = [
     color: 'bg-blue-100 text-blue-600',
   },
   {
-    title: 'Audit Logging',
-    description: 'Verify that your application properly logs access to PHI, including who accessed what data and when, meeting HIPAA audit trail requirements.',
+    title: 'Missing logs',
+    description: 'Files that read, change or delete patient data and never log it, and projects with no logging library.',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
@@ -30,8 +30,8 @@ const features = [
     color: 'bg-green-100 text-green-600',
   },
   {
-    title: 'Access Control',
-    description: 'Detect overly permissive CORS configurations, broken authentication paths, hardcoded credentials, and missing role-based access controls.',
+    title: 'Doors left open',
+    description: 'APIs that accept any website, passwords and keys in the code, and queries on patient data with no role check.',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
@@ -40,8 +40,8 @@ const features = [
     color: 'bg-purple-100 text-purple-600',
   },
   {
-    title: 'Data Retention',
-    description: 'Flag improper data deletion practices, identify missing retention policies, and ensure PHI is handled according to HIPAA retention requirements.',
+    title: 'Deletes and backups',
+    description: 'Bulk deletes, patient records set to be deleted early, and databases with no sign of a backup.',
     icon: (
       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -57,11 +57,11 @@ export default function Features() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Comprehensive HIPAA Scanning
+            What it looks for
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Five categories of compliance checks to ensure your healthcare application
-            meets HIPAA requirements from day one.
+            143 rules in five categories. They can miss things, so a clean scan
+            doesn&apos;t prove that you comply with HIPAA.
           </p>
         </div>
 

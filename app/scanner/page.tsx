@@ -7,9 +7,9 @@ import HowItWorks from '@/components/HowItWorks';
 import Integrations from '@/components/Integrations';
 import Navbar from '@/components/Navbar';
 
-const title = 'vlayer HIPAA scanner: compliance scanning for healthcare apps';
+const title = 'vlayer HIPAA scanner: find where your code exposes patient data';
 const description =
-  'Open source CLI tool that scans your codebase for HIPAA compliance issues. Detect PHI exposure, encryption gaps, and compliance violations automatically.';
+  'A free, open-source scanner that looks for patient data in logs, weak encryption and missing access checks in your code.';
 
 export const metadata: Metadata = {
   title,

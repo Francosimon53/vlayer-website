@@ -5,7 +5,7 @@ export default function CTA() {
     <section id="get-started" className="py-20 px-4 sm:px-6 lg:px-8 bg-[#0066CC]">
       <div className="max-w-4xl mx-auto text-center">
         <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-          Start Scanning in 30 Seconds
+          Try it on your project
         </h2>
         <p className="text-xl text-blue-100 mb-8">
           It&apos;s free, and there is no account to create. Install it with npm and scan your first project.
