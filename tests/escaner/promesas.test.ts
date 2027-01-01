@@ -11,7 +11,7 @@ describe('La página del escáner solo promete lo que hace', () => {
   });
 
   it('dice dónde se queda el código, y cuándo sale', () => {
-    expect(text.replace(/\s+/g, ' ')).toContain('Your code stays on your computer. It only goes to an AI if you add --ai.');
+    expect(text.replace(/\s+/g, ' ')).toContain('Your code stays on your computer. It only goes to an AI if you ask for it.');
   });
 
   it('avisa que un escaneo limpio no prueba que se cumple con HIPAA', () => {
