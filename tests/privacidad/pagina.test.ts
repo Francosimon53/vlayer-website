@@ -70,6 +70,13 @@ describe('La página de privacidad dice lo que hace el código', () => {
     expect(scanner?.who).toContain('Stripe');
   });
 
+  // Desde la 0.28.5, tener una llave en la computadora no basta: hay que pedirlo.
+  it('dice que el código solo va a Anthropic si alguien lo pide', () => {
+    const scanner = handlings(false).find(({ when }) => when.includes('HIPAA scanner'));
+    expect(scanner?.who).toContain('only if you ask for the AI review');
+    expect(scanner?.who).toContain('a password, a key or patient data');
+  });
+
   it('nuestro código no pone cookies', () => {
     expect(CODE.filter((file) => /cookies\.set\(|cookieStore\.set\(|document\.cookie/.test(read(file)))).toEqual([]);
   });

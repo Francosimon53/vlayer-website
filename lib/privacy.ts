@@ -5,7 +5,7 @@ import { ASK_ADDRESS } from '@/lib/crash-test-request';
  * A test compares this with the code: if a company, a time limit or a promise changes there,
  * it fails until this says so too.
  */
-export const UPDATED = '2026-12-30';
+export const UPDATED = '2026-12-31';
 
 export const SHORT = [
   'We don’t sell your data, show ads or follow you to other sites.',
@@ -52,7 +52,7 @@ export function handlings(formSends: boolean): Handling[] {
     {
       when: 'When you use the HIPAA scanner',
       get: 'Nothing: it reads your code on your own computer. It used to offer accounts, now closed. If you had one, we still have your email address, your projects and the reports you uploaded, which can include file names and pieces of your code. If you connected GitHub, we also have the account’s name, the repositories you chose and the title of each pull request we checked.',
-      who: 'Supabase, which stores what those accounts held, and Stripe, if you paid for one. And Anthropic, only if you give the scanner your own key for it: your code goes there after masking what looks like patient data.',
+      who: 'Supabase, which stores what those accounts held, and Stripe, if you paid for one. And Anthropic, only if you ask for the AI review: parts of your code go there, with your own key, after replacing what looks like a password, a key or patient data.',
       howLong: 'Until you ask us to delete it.',
     },
   ];

@@ -10,6 +10,10 @@ describe('La página del escáner solo promete lo que hace', () => {
     expect(text.match(promises)?.[0]).toBeUndefined();
   });
 
+  it('dice dónde se queda el código, y cuándo sale', () => {
+    expect(text.replace(/\s+/g, ' ')).toContain('Your code stays on your computer. It only goes to an AI if you add --ai.');
+  });
+
   it('avisa que un escaneo limpio no prueba que se cumple con HIPAA', () => {
     expect(text.replace(/\s+/g, ' ')).toContain('a clean scan doesn&apos;t prove that you comply with HIPAA');
   });
